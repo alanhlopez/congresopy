@@ -20,7 +20,7 @@ class SesionFalsa:
         sesion = self
 
         class R:
-            text = sesion.html
+            status_code, text = 200, sesion.html
 
             def raise_for_status(self):
                 pass

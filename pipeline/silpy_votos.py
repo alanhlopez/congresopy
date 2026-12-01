@@ -42,6 +42,7 @@ import requests
 from bs4 import BeautifulSoup
 
 import config
+import red
 
 BASE = config.BASE
 DELAY = config.DELAY
@@ -171,7 +172,7 @@ def obtener_listado(camara: str, periodo: int, sess: requests.Session | None = N
     if destino.exists():   # ya hay snapshot de hoy
         return destino.read_text(encoding="utf-8")
     sess = sess or requests.Session()
-    r = sess.get(f"{BASE}/votaciones/{camara.upper()}/{periodo}", headers=config.headers(), timeout=60)
+    r = red.get(sess, f"{BASE}/votaciones/{camara.upper()}/{periodo}", headers=config.headers(), timeout=60)
     r.raise_for_status()
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(r.text, encoding="utf-8")
@@ -191,7 +192,7 @@ def descargar(id_votacion: int, raw_dir: Path, sess: requests.Session) -> str:
     f = raw_dir / f"{id_votacion}.html"
     if f.exists():
         return f.read_text(encoding="utf-8")
-    r = sess.get(f"{BASE}/votacion/{id_votacion}", headers=config.headers(), timeout=60)
+    r = red.get(sess, f"{BASE}/votacion/{id_votacion}", headers=config.headers(), timeout=60)
     r.raise_for_status()
     f.write_text(r.text, encoding="utf-8")
     time.sleep(DELAY)

@@ -103,7 +103,7 @@ class SesionFalsa:
 
     def _r(self, texto):
         class R:
-            text = texto
+            status_code, text = 200, texto
 
             def raise_for_status(self):
                 pass

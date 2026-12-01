@@ -25,6 +25,7 @@ import requests
 from PIL import Image, ImageOps
 
 import config
+import red
 
 BRONZE_FOTOS = config.BRONZE / "fotos"
 TAMANIO_MAX = 2_000_000   # bytes: una foto de carnet más grande que esto es sospechosa
@@ -68,7 +69,7 @@ def descargar(ids, sess=None, destino: Path | None = None):
     bajadas, rechazadas = [], []
     for n, i in enumerate(faltan, 1):
         try:
-            r = sess.get(f"{config.BASE}/images/{i}.jpg", headers=headers, timeout=60)
+            r = red.get(sess, f"{config.BASE}/images/{i}.jpg", headers=headers, timeout=60)
             datos = r.content
             ext = tipo_imagen(datos) if r.status_code == 200 else None
             if not ext or len(datos) > TAMANIO_MAX:

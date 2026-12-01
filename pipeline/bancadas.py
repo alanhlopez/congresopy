@@ -29,6 +29,7 @@ from pathlib import Path
 import requests
 
 import config
+import red
 from legisladores import CAMPOS, parsear_nomina
 
 URL_NOMINA = {"S": f"{config.BASE}/legisladores", "D": f"{config.BASE}/legisladores/D/100536"}
@@ -70,7 +71,7 @@ def foto(sess=None, hoy: str | None = None):
         if f.exists():
             print(f"{letra}: ya hay foto de hoy en bronze/, no se vuelve a bajar", file=sys.stderr)
         else:
-            r = sess.get(url, headers=config.headers(), timeout=60)
+            r = red.get(sess, url, headers=config.headers(), timeout=60)
             r.raise_for_status()
             f.write_text(r.text, encoding="utf-8")
             time.sleep(config.DELAY)

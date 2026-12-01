@@ -258,6 +258,7 @@ rompe; cambiar la lógica sí. Los datos vivos (`salidas/`, `site/datos/`) se re
   style, `style=""`, `onX`), nada externo y nada `data:`/`blob:`; rutas locales que existen; menú idéntico en
   todas las páginas; bloque de fuente, método y límites; JS sin `innerHTML`/`eval`/imports o fetch externos y
   localStorage solo dentro de try/catch; CSS sin `@import` ni `url()` externos.
+- `test_red.py`: reintentos ante timeout, conexión caída y 5xx; nunca ante 403, 404 o 400 (sesión falsa, sin esperas).
 - `test_listados.py`: política de listados (cerrado nunca se rebaja; abierto con snapshot fechado diario;
   sin contacto no hay request), con una sesión falsa, sin red.
 - `test_expedientes.py`: con el formulario y un resultado real de la búsqueda avanzada (fixtures de SILpy):
@@ -346,6 +347,8 @@ rompe; cambiar la lógica sí. Los datos vivos (`salidas/`, `site/datos/`) se re
   en el código; solo ASCII, porque SILpy responde HTTP 400 a headers con tildes), y nunca volver a descargar algo que ya está en bronze/. Única excepción: el listado del
   período abierto (`config.PERIODO_ABIERTO`), que se refresca a pedido con `--refrescar` como snapshot fechado
   nuevo, uno por día como máximo. El detalle de una votación ya guardada no se vuelve a bajar nunca.
+- Toda request a SILpy pasa por `pipeline/red.py` (`red.get`/`red.post`): ante timeout, error de conexión o HTTP
+  5xx reintenta a los 60 y 180 s (solo la request que falló); un 403 o cualquier otra respuesta no se reintenta.
 - Cada votación parseada se valida contra el sumario (suma de votos por tipo == totales publicados). Si no
   coincide, no se escribe en silver/ y se reporta. Implementado en `silpy_votos.parsear_bronze()`:
   `reparsear` escribe solo las válidas, lista las rechazadas en stderr y termina con código 1; `detalle` las

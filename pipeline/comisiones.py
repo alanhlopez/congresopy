@@ -30,6 +30,7 @@ import requests
 from bs4 import BeautifulSoup
 
 import config
+import red
 
 TIPOS = {"Comisiones Asesoras": "asesora", "Comisiones Especiales": "especial"}
 CAMPOS = ["id_legislador", "tipo", "periodo", "periodo_id", "id_comision", "comision", "cargo"]
@@ -134,7 +135,7 @@ def descargar(ids, sess=None, destino: Path | None = None):
     bajadas, errores = [], []
     for n, i in enumerate(faltan, 1):
         try:
-            r = sess.get(f"{config.BASE}/legislador/{i}", headers=headers, timeout=60)
+            r = red.get(sess, f"{config.BASE}/legislador/{i}", headers=headers, timeout=60)
             if r.status_code != 200 or "tabDetalle" not in r.text:
                 errores.append((i, f"HTTP {r.status_code}" if r.status_code != 200 else "no parece una ficha"))
                 print(f"[{n}/{len(faltan)}] {i} RECHAZADA: {errores[-1][1]}", file=sys.stderr)

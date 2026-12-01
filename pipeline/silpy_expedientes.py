@@ -45,6 +45,7 @@ import requests
 from bs4 import BeautifulSoup
 
 import config
+import red
 
 URL = f"{config.BASE}/expedientesavanzado"
 # Más lento que el resto: la búsqueda avanzada respondió 403 después de ~330 requests a 1,5 s (21/11/2026)
@@ -260,7 +261,7 @@ class Buscador:
     def _formulario(self, nuevo=False):
         if self.form is None or nuevo:
             config.requerir_contacto()
-            r = self.sess.get(URL, headers=config.headers(), timeout=60)
+            r = red.get(self.sess, URL, headers=config.headers(), timeout=60)
             r.raise_for_status()
             self.requests += 1
             self.destino.mkdir(parents=True, exist_ok=True)
@@ -285,7 +286,7 @@ class Buscador:
             return f.read_text(encoding="utf-8")
         form = self._formulario(nuevo=self.form is not None and self.form.get("usado", False))
         form["usado"] = True
-        r = self.sess.post(URL, data=datos_busqueda(form, camara, tipo, desde, hasta),
+        r = red.post(self.sess, URL, data=datos_busqueda(form, camara, tipo, desde, hasta),
                            headers=config.headers(), timeout=120)
         r.raise_for_status()
         self.requests += 1
@@ -304,7 +305,7 @@ class Buscador:
             return f.read_text(encoding="utf-8")
         form = self._formulario(nuevo=self.form is not None and self.form.get("usado", False))
         form["usado"] = True
-        r = self.sess.post(URL, data=datos_pagina(form, camara, tipo, desde, hasta, pagina),
+        r = red.post(self.sess, URL, data=datos_pagina(form, camara, tipo, desde, hasta, pagina),
                            headers={**config.headers(), "Faces-Request": "partial/ajax",
                                     "X-Requested-With": "XMLHttpRequest"}, timeout=120)
         r.raise_for_status()
