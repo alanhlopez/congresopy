@@ -49,8 +49,8 @@ Pendiente:
 - **Disciplina de bloque por fecha:** necesita más fotos semanales de la nómina (se juntan solas).
 - **Actualizar comisiones y fichas:** volver a bajar fichas es una excepción a la regla de bronze/; acordarla
   (por ejemplo, una vez por año después del 1 de julio).
-- **Datos menores:** fotos de Da Silva y Esquivel (404 en SILpy); bancada de Nakayama («Liberal Independiente»
-  en SILpy). Rubín se declara independiente; SILpy todavía no lo actualizó (corrección manual vigente).
+- **Datos menores:** fotos de Da Silva y Esquivel (404 en SILpy). Nakayama (PLRA, bancada «Liberal Independiente»
+  como en SILpy) y Rubín (IND) quedan así por decisión del responsable (27/11/2026); no son pendientes.
 - **Perfil: votaciones clave** preparadas detrás de `config.LEYES_CLAVE_PUBLICADAS = False`. Pendiente del
   responsable (16/11/2026: «lo analizo con más tiempo»). `docs/leyes_clave_propuesta.md` es un borrador automático
   difícil de leer (por cámara, con vetos menores y títulos de SILpy); la idea acordada es rehacerlo como 12–15 fichas
