@@ -11,7 +11,7 @@ id_legislador,nombre,nombre_corto,cargo,periodo,estado,partido,bancada,cargo_ban
 101468,Carlos Maria Arrechea Ortiz,Carlos Arrechea,Diputado Nacional,2023-2028 (Actual),activos,ANR,BANCADA DE LA ASOCIACIÓN NACIONAL REPUBLICANA ANR - B,MIEMBRO,#ff0000
 101471,Jorge Ramón Ávalos Mariño,Jorge Ávalos,Diputado Nacional,2023-2028 (Actual),activos,PLRA,BANCADA DEL PARTIDO LIBERAL RADICAL AUTÉNTICO PLRA - A,VICELIDER,#002bc7
 101423,Jorge Sebastian Barressi Mancia,Jorge Barressi,Diputado Nacional,2023-2028 (Actual),activos,ANR,"BANCADA DE LA ASOCIACIÓN NACIONAL REPUBLICANA ANR - A ""HONOR COLORADO""",MIEMBRO,#ff0000
-101554,Santiago Alfredo Benítez Cáceres,Santiago Benítez,Diputado Nacional,2023-2028 (Actual),activos,ANR,BANCADA DE LA ASOCIACIÓN NACIONAL REPUBLICANA ANR - B,MIEMBRO,#ff0000
+101554,Santiago Alfredo Benítez Cáceres,Santiago Benítez,Diputado Nacional,2023-2028 (Actual),activos,ANR,ASOCIACIÓN NACIONAL REPUBLICANA ANR - INDEPENDIENTE,MIEMBRO,#ff0000
 101452,María Constancia Benítez de Benítez,María C. Benítez,Diputada Nacional,2023-2028 (Actual),activos,PLRA,BANCADA DEL PARTIDO LIBERAL RADICAL AUTÉNTICO PLRA - C,LIDER,#002bc7
 101417,Raúl Antonio Benítez Talavera,Raúl Benítez,Diputado Nacional,2023-2028 (Actual),activos,PEN,"PARTIDO ENCUENTRO NACIONAL ""PEN""",LIDER,#ffec15
 101441,Rodrigo Daniel Blanco Amarilla,Rodrigo Blanco,Diputado Nacional,2023-2028 (Actual),activos,PLRA,BANCADA DEL PARTIDO LIBERAL RADICAL AUTÉNTICO PLRA - A,MIEMBRO,#002bc7
@@ -29,7 +29,7 @@ id_legislador,nombre,nombre_corto,cargo,periodo,estado,partido,bancada,cargo_ban
 101391,Yamil Esgaib Mansia,Yamil Esgaib,Diputado Nacional,2023-2028 (Actual),activos,ANR,"BANCADA DE LA ASOCIACIÓN NACIONAL REPUBLICANA ANR - A ""HONOR COLORADO""",VICELIDER,#ff0000
 101387,Mauricio Fabian Espínola Núñez,Mauricio Espínola,Diputado Nacional,2023-2028 (Actual),activos,ANR,"BANCADA DE LA ASOCIACIÓN NACIONAL REPUBLICANA ANR - C ""COLORADO AÑETETÉ""",MIEMBRO,#ff0000
 101440,Dalia Marlene Estigarribia,Dalia Estigarribia,Diputada Nacional,2023-2028 (Actual),activos,PLRA,BANCADA DEL PARTIDO LIBERAL RADICAL AUTÉNTICO PLRA - A,SECRETARIA,#002bc7
-101435,Jatar Eduardo Fernández Safuan,Jatar Fernández,Diputado Nacional,2023-2028 (Actual),activos,ANR,BANCADA DE LA ASOCIACIÓN NACIONAL REPUBLICANA ANR - B,MIEMBRO,#ff0000
+101435,Jatar Eduardo Fernández Safuan,Jatar Fernández,Diputado Nacional,2023-2028 (Actual),activos,ANR,ASOCIACIÓN NACIONAL REPUBLICANA ANR - INDEPENDIENTE,MIEMBRO,#ff0000
 101392,Héctor Ruben Figueredo Notario,Héctor Figueredo,Diputado Nacional,2023-2028 (Actual),activos,ANR,"BANCADA DE LA ASOCIACIÓN NACIONAL REPUBLICANA ANR - A ""HONOR COLORADO""",VICELIDER,#ff0000
 101442,Luis Federico Franco Alfaro,Federico Franco,Diputado Nacional,2023-2028 (Actual),activos,PLRA,BANCADA DEL PARTIDO LIBERAL RADICAL AUTÉNTICO PLRA - PL,VICELIDER,#002bc7
 101428,Leidy Paola Galeano Chávez,Leidy Galeano,Diputada Nacional,2023-2028 (Actual),activos,CDN,BANCADA DEL MOVIMIENTO CONCIENCIA DEMOCRÁTICA NACIONAL -YO CREO,LIDER,#ff7a15
@@ -85,5 +85,5 @@ id_legislador,nombre,nombre_corto,cargo,periodo,estado,partido,bancada,cargo_ban
 101494,Julio Rolando González Gimenez,Julio González,Diputado Nacional,2023-2028 (Actual),inactivos,ANR,,,#ff0000
 101462,Walter Enrique Harms Céspedes,Walter Harms,Diputado Nacional,2023-2028 (Actual),inactivos,ANR,,,#ff0000
 101456,Derlis Manuel Rodríguez Baez,Derlis Rodríguez,Diputado Nacional,2023-2028 (Actual),inactivos,ANR,"BANCADA DE LA ASOCIACIÓN NACIONAL REPUBLICANA ANR - A ""HONOR COLORADO""",MIEMBRO,#ff0000
-101634,Fernando Ismael Da Silva Sánchez,Fernando Da Silva,Diputado Nacional,2023-2028 (Actual),activos,PLRA,,,#002bc7
-101644,Rubén Darío Benítez Benítez,Rubén Benítez,Diputado Nacional,2023-2028 (Actual),activos,PLRA,,,#002bc7
+101634,Fernando Ismael Da Silva Sánchez,Fernando Da Silva,Diputado Nacional,2023-2028 (Actual),activos,PLRA,BANCADA DEL PARTIDO LIBERAL RADICAL AUTÉNTICO PLRA - A,MIEMBRO,#002bc7
+101644,Rubén Darío Benítez Benítez,Rubén Benítez,Diputado Nacional,2023-2028 (Actual),activos,PLRA,ASOCIACIÓN NACIONAL REPUBLICANA ANR - INDEPENDIENTE,MIEMBRO,#002bc7
