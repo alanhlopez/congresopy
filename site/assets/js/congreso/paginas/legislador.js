@@ -153,7 +153,7 @@ function filtrarHistorial() {
   const h = actual?.historial;
   if (!h) return;
   const e = leerEstado(DEFECTOS);
-  for (const [k, c] of Object.entries(h.campos)) if (c.value !== e[k]) c.value = e[k];
+  for (const [k, c] of Object.entries(h.campos)) if (c.value.trim() !== e[k]) c.value = e[k];   // trim: no borrar el espacio que se está escribiendo
   const q = normalizar(e.q);
   const enPeriodo = filtroPeriodo(e.periodo);
   const xs = h.filas.filter((f) => enPeriodo(f.v) && (!e.voto || (e.voto === "M" ? "123".includes(f.ch) : f.ch === e.voto))

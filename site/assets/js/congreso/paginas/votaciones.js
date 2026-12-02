@@ -39,7 +39,7 @@ async function aplicar() {
       vaciar($("#leyenda"), leyendaVotos(d.votaciones));
       $("#nombre-camara").textContent = d.info.nombreLargo;
     }
-    for (const [k, c] of Object.entries(campos)) if (c.value !== e[k]) c.value = e[k];
+    for (const [k, c] of Object.entries(campos)) if (c.value.trim() !== e[k]) c.value = e[k];   // trim: no borrar el espacio que se está escribiendo
     const q = normalizar(e.q);
     const xs = d.votaciones.filter((v) => {
       if (e.tipo !== "todas" && (e.tipo === "leyes") !== v.es_ley) return false;

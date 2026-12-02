@@ -126,6 +126,13 @@ def test_js_sin_html_inseguro_ni_externo(js):
         assert "try" in previo, f"{js.name}: localStorage fuera de try/catch"
 
 
+@pytest.mark.parametrize("js", JS, ids=lambda p: p.name)
+def test_buscadores_no_borran_el_espacio(js):
+    """Al sincronizar los campos con el #hash (que guarda el texto recortado), comparar con el valor recortado: si no,
+    el espacio que se está escribiendo se borra al instante y no se puede buscar «raul benitez» (02/12/2026)."""
+    assert "if (c.value !== e[k])" not in js.read_text(encoding="utf-8")
+
+
 @pytest.mark.parametrize("css", CSS, ids=lambda p: p.name)
 def test_css_sin_recursos_externos(css):
     s = css.read_text(encoding="utf-8")

@@ -101,7 +101,7 @@ async function aplicar() {
       periodosCargados = clave;
     }
     if (!periodos.includes(e.periodo)) e.periodo = periodos[0] || "";
-    for (const [k, c] of Object.entries(campos)) if (c.value !== e[k]) c.value = e[k];
+    for (const [k, c] of Object.entries(campos)) if (c.value.trim() !== e[k]) c.value = e[k];   // trim: no borrar el espacio que se está escribiendo
 
     const q = normalizar(e.q);
     const xs = [];

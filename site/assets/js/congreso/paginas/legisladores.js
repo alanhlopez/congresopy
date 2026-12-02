@@ -34,13 +34,13 @@ function fila(l) {
 
 function aplicar() {
   const e = leerEstado(DEFECTOS);
-  for (const [k, c] of Object.entries(campos)) if (c.value !== e[k]) c.value = e[k];
-  const q = normalizar(e.q);
+  for (const [k, c] of Object.entries(campos)) if (c.value.trim() !== e[k]) c.value = e[k];   // trim: no borrar el espacio que se está escribiendo
+  const palabras = normalizar(e.q).split(/\s+/).filter(Boolean);   // cada palabra, en cualquier orden
   let lista = todos.filter((l) => (e.camara === "todas" || l.camara === e.camara)
     && (!e.partido || l.partido === e.partido)
     && (!e.departamento || l.departamento === e.departamento)
     && (e.estado === "todos" || l.estado === "activos")
-    && (!q || l._busqueda.includes(q)));
+    && palabras.every((p) => l._busqueda.includes(p)));
   if (e.orden === "presencia") lista.sort((a, b) => presencia(a) - presencia(b));
   else if (e.orden === "presencia-desc") lista.sort((a, b) => presencia(b) - presencia(a));
   $("#conteo").textContent = lista.length === todos.length

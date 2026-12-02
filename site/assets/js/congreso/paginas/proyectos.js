@@ -79,7 +79,7 @@ async function aplicar() {
       $("#hasta").textContent = fecha(P.hasta);
       cargada = d.clave;
     }
-    for (const [k, c] of Object.entries(campos)) if (c.value !== e[k]) c.value = e[k];
+    for (const [k, c] of Object.entries(campos)) if (c.value.trim() !== e[k]) c.value = e[k];   // trim: no borrar el espacio que se está escribiendo
     $("#f-part").checked = e.part === "1";
     const per = P.periodos.find((p) => p.clave === e.periodo) || P.periodos[0];
     $("#selector-periodo").replaceChildren(...selectorPeriodo(P, e).filter(Boolean));
