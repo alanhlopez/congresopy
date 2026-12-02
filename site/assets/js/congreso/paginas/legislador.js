@@ -1,7 +1,10 @@
 // Perfil de un legislador. Pestañas: «¿Cómo votó?» (con selector de período y subpestañas Lista | Análisis | Datos
-// abiertos) y «Comisiones». Los números de Lista y Análisis salen de analisis.json (pipeline).
-// Estado en el #hash: camara, id, vista, sub, periodo, gran, graf, sim, con y los filtros del historial (q, voto, tipo, anio).
-import { analisisLegislador, buscarLegislador, comisionesDe, resumenLegislador } from "../lib/datos.js";
+// abiertos), «¿Qué propuso?» (mismo selector y subpestañas; ver perfil-proyectos.js) y «Comisiones». Los números
+// salen de analisis.json y proyectos.json (pipeline).
+// Estado en el #hash: camara, id, vista, sub, periodo, gran, graf, sim, con, los filtros del historial (q, voto, tipo,
+// anio) y los de «¿Qué propuso?» (part, pgran, pq, ptipo, pfirma, pestado, palc, panio).
+import { analisisLegislador, buscarLegislador, comisionesDe, proyectosLegislador, resumenLegislador } from "../lib/datos.js";
+import { DEFECTOS_PROYECTOS, crearPanelProyectos, resumenCabecera } from "./perfil-proyectos.js";
 import { seccionDatosAbiertos, seccionLeyesClave, seccionPeriodo, seccionSimilitud, segmentado } from "./perfil-analisis.js";
 import { el, mostrarError, vaciar, $ } from "../lib/dom.js";
 import { alCambiarHash, enlace, escribirEstado, leerEstado } from "../lib/estado.js";
@@ -9,13 +12,13 @@ import { fecha, normalizar, numero, partidoNombre, porcentaje } from "../lib/for
 import { anillo, avatar, chipPartido, chipResultado, chipVoto, coincide, enlaceLegislador, enlaceVotacion, listaPaginada, textoBusqueda, tipoCorto, tituloSilpy } from "../lib/componentes.js";
 
 const DEFECTOS = { camara: "", id: "", vista: "votos", sub: "lista", periodo: "mandato", gran: "mes", graf: "voto", sim: "legisladores", con: "",
-  q: "", voto: "", tipo: "todas", anio: "" };
-const VISTAS = [["votos", "¿Cómo votó?"], ["comisiones", "Comisiones"]];
+  q: "", voto: "", tipo: "todas", anio: "", ...DEFECTOS_PROYECTOS };
+const VISTAS = [["votos", "¿Cómo votó?"], ["proyectos", "¿Qué propuso?"], ["comisiones", "Comisiones"]];
 const SUBS = [["lista", "Lista"], ["analisis", "Análisis"], ["datos", "Datos abiertos"]];
 const perfil = $("#perfil");
 let actual = null;   // { datos, legislador, cadena, filas }
 
-function cabecera(d, l) {
+function cabecera(d, l, P) {
   const pres = l.votaciones ? 1 - l.conteo.ausente / l.votaciones : 0;
   return el("header", { class: "perfil-cabecera panel" },
     avatar(l, true),
@@ -27,6 +30,7 @@ function cabecera(d, l) {
         l.departamento ? el("span", {}, `Departamento ${l.departamento}`) : el("span", {}, d.info.nombreLargo),
         l.estado !== "activos" ? el("span", { class: "chip" }, "Ya no está en el cargo") : null),
       el("p", { class: "nota" }, l.bancada || "Sin bancada declarada", l.cargo_bancada ? ` · ${l.cargo_bancada.toLowerCase()} de bancada` : ""),
+      resumenCabecera(P, () => { elegirVista("proyectos"); document.getElementById("pestana-proyectos")?.focus(); }),
       el("p", { class: "perfil-cabecera__acciones" },
         el("a", { class: "boton", href: enlace("votometro.html", { camara: d.clave, seleccionado: l.id, seccion: "tiempo" }) }, "Ver su recorrido ", el("span", { "aria-hidden": "true" }, "→")),
         " ",
@@ -206,6 +210,7 @@ function elegirVista(v) {
   e.vista = v;
   escribirEstado(e, DEFECTOS);
   mostrarVista();
+  if (v === "proyectos") dibujarProyectos();   // los gráficos se miden recién cuando el panel se ve
 }
 
 function mostrarVista() {
@@ -237,7 +242,12 @@ function filtroPeriodo(clave) {
 function cambiar(cambios) {
   escribirEstado({ ...leerEstado(DEFECTOS), ...cambios }, DEFECTOS);
   dibujarVotos();
+  dibujarProyectos();
   if ("periodo" in cambios) filtrarHistorial();
+}
+
+function dibujarProyectos() {
+  if (actual?.proyectos) actual.proyectos.dibujar(leerEstado(DEFECTOS));
 }
 
 function selectorPeriodo(e) {
@@ -254,17 +264,18 @@ function selectorPeriodo(e) {
     el("p", { class: "nota selector-periodo__rango", "aria-live": "polite" }, `Del ${fecha(p.desde)} al ${fecha(p.hasta)} · ${numero(p.votaciones)} votaciones nominales de la cámara`));
 }
 
-function subpestanas(e) {
-  const botones = SUBS.map(([v, t]) => el("button", { type: "button", role: "tab", id: `sub-${v}`, "aria-controls": `subpanel-${v}`,
+/** Subpestañas Lista | Análisis | Datos abiertos; prefijo distingue las de «¿Qué propuso?» («p»), que comparten el estado. */
+function subpestanas(e, prefijo = "") {
+  const botones = SUBS.map(([v, t]) => el("button", { type: "button", role: "tab", id: `${prefijo}sub-${v}`, "aria-controls": `${prefijo}subpanel-${v}`,
     class: "subpestana", "aria-selected": String(v === e.sub), tabindex: v === e.sub ? "0" : "-1" }, t));
   botones.forEach((b, k) => {
     b.addEventListener("click", () => cambiar({ sub: SUBS[k][0] }));
     b.addEventListener("keydown", (ev) => {
       const j = ev.key === "ArrowRight" ? (k + 1) % SUBS.length : ev.key === "ArrowLeft" ? (k - 1 + SUBS.length) % SUBS.length : -1;
-      if (j >= 0) { ev.preventDefault(); cambiar({ sub: SUBS[j][0] }); document.getElementById(`sub-${SUBS[j][0]}`)?.focus(); }
+      if (j >= 0) { ev.preventDefault(); cambiar({ sub: SUBS[j][0] }); document.getElementById(`${prefijo}sub-${SUBS[j][0]}`)?.focus(); }
     });
   });
-  return el("div", { class: "subpestanas", role: "tablist", "aria-label": "Vistas de sus votos" }, botones);
+  return el("div", { class: "subpestanas", role: "tablist", "aria-label": prefijo ? "Vistas de sus proyectos" : "Vistas de sus votos" }, botones);
 }
 
 /** Redibuja lo que depende del período y de las vistas (no el historial, que conserva el foco del buscador). */
@@ -308,7 +319,7 @@ async function render() {
   const id = Number(e.id);
   // Links viejos: vista=similitud ahora es la subpestaña Análisis de «¿Cómo votó?»
   if (e.vista === "similitud") { escribirEstado({ ...e, vista: "votos", sub: "analisis" }, DEFECTOS); }
-  if (actual && actual.legislador.id === id) { mostrarVista(); dibujarVotos(); filtrarHistorial(); return; }
+  if (actual && actual.legislador.id === id) { mostrarVista(); dibujarVotos(); dibujarProyectos(); filtrarHistorial(); return; }
   if (!id) {
     vaciar(perfil, el("p", { class: "vacio" }, "Falta el legislador. Elegí uno en ", el("a", { href: "legisladores.html" }, "Legisladores"), "."));
     return;
@@ -324,15 +335,20 @@ async function render() {
     actual = { datos: d, legislador: l };
     document.title = `${l.nombre} · Hesakã · Congreso del Paraguay · 2023–2028`;
     $("#volver").setAttribute("href", enlace("legisladores.html", { camara: d.clave }));
-    const [comisiones, A] = await Promise.all([comisionesDe(l.id, d.clave), analisisLegislador(d.clave, l.id)]);
+    const [comisiones, A, P] = await Promise.all([comisionesDe(l.id, d.clave), analisisLegislador(d.clave, l.id),
+      proyectosLegislador(d.clave, l.id)]);
     actual.A = A;
+    const guardar = (f) => escribirEstado({ ...leerEstado(DEFECTOS), ...f }, DEFECTOS);
+    actual.proyectos = P ? crearPanelProyectos({ d, l, P, cambiar, guardar, SUBS, subpestanas }) : null;
     const paneles = {
       votos: panelVotos(d, l, cadena),
+      proyectos: actual.proyectos?.nodo,
       comisiones: seccionComisiones(d, l, comisiones),
     };
-    vaciar(perfil, cabecera(d, l), historialBancadas(l), pestanas(paneles));
+    vaciar(perfil, cabecera(d, l, P), historialBancadas(l), pestanas(paneles));
     mostrarVista();
     dibujarVotos();
+    dibujarProyectos();
     filtrarHistorial();
   } catch (err) {
     mostrarError(perfil, `No se pudieron cargar los datos: ${err.message}`);

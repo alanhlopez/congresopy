@@ -42,6 +42,20 @@ export const presencia = (c) => json(`${camaraValida(c)}/presencia.json`);
 export const analisisLegislador = (c, id) => json(`${camaraValida(c)}/legisladores/${id}/analisis.json`);
 export const resumenLegislador = (c, id) => json(`${camaraValida(c)}/legisladores/${id}/resumen.json`);
 
+/** proyectos.json de un legislador (pipeline: proyectos.py), o null si no está publicado. */
+export async function proyectosLegislador(c, id) {
+  const ruta = `${camaraValida(c)}/legisladores/${id}/proyectos.json`;
+  try {
+    return await json(ruta);
+  } catch {
+    cache.delete(ruta);
+    return null;
+  }
+}
+
+/** proyectos.json de una cámara (página Proyectos). */
+export const proyectosCamara = (c) => json(`${camaraValida(c)}/proyectos.json`);
+
 /** votometro.json de una cámara: disciplina, votaciones decisivas y mapa político (página Votómetro). */
 export const votometro = (c) => json(`${camaraValida(c)}/votometro.json`);
 
