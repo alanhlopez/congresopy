@@ -177,6 +177,120 @@ function tablaProyectos(ctx) {
       lista));
 }
 
+// ---------- Análisis ----------
+function graficoTiempo(s, g, ancho, part) {
+  const ml = 34, mr = 8, mt = 10, mb = 26;
+  const alto = ancho < 560 ? 210 : 250;
+  const val = (k, i) => s[`${k}_g`][i] + (part ? s[`${k}_p`][i] : 0);
+  const totales = s.tramos.map((_, i) => TIPOS.reduce((a, [k]) => a + val(k, i), 0));
+  const max = Math.max(1, ...totales);
+  const x = escala(0, s.tramos.length, ml, ancho - mr);
+  const y = escala(0, max, alto - mb, mt);
+  const banda = (ancho - ml - mr) / s.tramos.length;
+  const svg = el("svg:svg", { class: "barras-tiempo", viewBox: `0 0 ${ancho} ${alto}`, width: ancho, height: alto, role: "group",
+    "aria-label": "Proyectos presentados por tramo, apilados por tipo" });
+  const eje = el("svg:g", { class: "eje", "aria-hidden": "true" });
+  const paso = max > 40 ? Math.ceil(max / 40) * 10 : max > 10 ? 5 : max > 4 ? 2 : 1;
+  for (let v = 0; v <= max; v += paso) {
+    eje.append(el("svg:line", { x1: ml, x2: ancho - mr, y1: y(v), y2: y(v), class: "eje__guia" }),
+      el("svg:text", { x: ml - 5, y: y(v) + 4, "text-anchor": "end", class: "eje__texto" }, numero(v)));
+  }
+  const cada = Math.max(1, Math.ceil(anchoTexto("may 26", 11) / banda));
+  s.tramos.forEach((t, i) => { if (i % cada === 0) eje.append(el("svg:text", { x: x(i) + banda / 2, y: alto - mb + 15, "text-anchor": "middle", class: "eje__texto" }, etiquetaTramo(t, g))); });
+  svg.append(eje);
+  const w = Math.max(2, banda * 0.72);
+  s.tramos.forEach((t, i) => {
+    const grupo = el("svg:g", { class: "barra-tramo", role: "img", tabindex: totales[i] ? "0" : null });
+    let base = 0;
+    for (const [k, , clase] of TIPOS) {
+      const n = val(k, i);
+      if (!n) continue;
+      grupo.append(el("svg:rect", { x: (x(i) + (banda - w) / 2).toFixed(1), y: y(base + n).toFixed(1), width: w.toFixed(1),
+        height: Math.max(0.5, y(base) - y(base + n)).toFixed(1), class: ["seg-barra", clase] }));
+      base += n;
+    }
+    const lineas = TIPOS.filter(([k]) => val(k, i)).map(([k, n]) => `${n}: ${numero(val(k, i))}`);
+    grupo.setAttribute("aria-label", `${etiquetaTramo(t, g, true)}: ${totales[i] ? lineas.join(", ") : "ningún proyecto"}`);
+    conectar(grupo, { contenido: () => [el("strong", {}, etiquetaTramo(t, g, true)),
+      totales[i] ? lineas.map((l) => el("p", { class: "tooltip__linea" }, l)) : el("p", { class: "tooltip__linea" }, "Ningún proyecto")] });
+    svg.append(grupo);
+  });
+  return svg;
+}
+
+function seccionTiempo(ctx) {
+  const { per, e, cambiar, ancho, part } = ctx;
+  let g = e.pgran;
+  if (!per.series[g]) g = "mes";
+  const s = per.series[g];
+  return el("section", { class: "tarjeta", "aria-labelledby": "t-ptiempo" },
+    el("div", { class: "tarjeta__cabecera" },
+      el("div", {}, el("h2", { id: "t-ptiempo" }, "Proyectos en el tiempo"),
+        el("p", { class: "tarjeta__descripcion" }, `Por fecha de ingreso${part ? ", incluidos los de alcance particular" : ", solo alcance general"}.`)),
+      el("div", { class: "tarjeta__acciones" },
+        segmentado("Agrupar por", [["semana", "Semana", !per.series.semana], ["mes", "Mes"], ["anio", "Año"]], g, (v) => cambiar({ pgran: v })))),
+    el("div", { class: "tarjeta__cuerpo" },
+      el("ul", { class: "leyenda leyenda-votos" }, TIPOS.map(([, n, clase]) => el("li", {}, el("span", { class: ["punto", clase], "aria-hidden": "true" }), n))),
+      el("div", { class: "grafico" }, graficoTiempo(s, g, ancho, part))));
+}
+
+function seccionEmbudoCamara(ctx) {
+  const { r, nombreCamara, P } = ctx;
+  const leyes = r.embudo.etapas.presentado;
+  const med = r.mediana_camara;
+  const cuerpo = !leyes
+    ? el("p", { class: "vacio" }, "No presentó proyectos de ley en este período.")
+    : el("ul", { class: "embudo-camara" }, ETAPAS.slice(1).map(([k, nombre]) => {
+      const suyo = r.pct_etapas[k];
+      const m = med[k];
+      return el("li", { class: "embudo-camara__fila" },
+        el("span", { class: "embudo-camara__nombre" }, nombre),
+        el("span", { class: "embudo-camara__pista", "aria-hidden": "true" },
+          el("span", { class: "embudo-camara__barra t-ley", vars: { "--w": `${suyo || 0}%` } }),
+          m !== null ? el("span", { class: "embudo-camara__mediana", vars: { "--x": `${m}%` } }) : null),
+        el("span", { class: "embudo-camara__dato" }, el("strong", {}, pct(suyo)), el("span", { class: "nota" }, ` · mediana ${pct(m)}`)));
+    }));
+  return el("section", { class: "tarjeta", "aria-labelledby": "t-pembudo" },
+    el("div", { class: "tarjeta__cabecera" },
+      el("div", {}, el("h2", { id: "t-pembudo" }, "Sus proyectos de ley frente a la cámara"),
+        el("p", { class: "tarjeta__descripcion" }, `Porcentaje de sus ${numero(leyes)} proyectos de ley que llegó a cada etapa. La línea marca la mediana de la ${nombreCamara} (${numero(med.legisladores)} legisladores con al menos ${P.criterios.minimo_leyes_mediana} proyectos de ley en el período).`))),
+    el("div", { class: "tarjeta__cuerpo" },
+      leyes ? el("ul", { class: "leyenda leyenda-votos" },
+        el("li", {}, el("span", { class: "punto t-ley", "aria-hidden": "true" }), "Sus proyectos"),
+        el("li", {}, el("span", { class: "leyenda-linea leyenda-linea--punteada", "aria-hidden": "true" }), "Mediana de la cámara")) : null,
+      cuerpo,
+      leyes && leyes < P.criterios.minimo_leyes_mediana ? el("p", { class: "nota" }, `Con ${numero(leyes)} proyectos de ley, cada uno mueve mucho el porcentaje: comparalo con cuidado.`) : null));
+}
+
+function seccionFirma(ctx) {
+  const { r, d } = ctx;
+  const fc = r.firma_con;
+  const total = r.presentados;
+  if (!fc.legisladores.length) {
+    return el("section", { class: "tarjeta", "aria-labelledby": "t-pfirma" },
+      el("div", { class: "tarjeta__cabecera" }, el("h2", { id: "t-pfirma" }, "Con quién firma")),
+      el("div", { class: "tarjeta__cuerpo" }, el("p", { class: "vacio" }, "Todos sus proyectos del período los firmó solo.")));
+  }
+  return el("section", { class: "tarjeta", "aria-labelledby": "t-pfirma" },
+    el("div", { class: "tarjeta__cabecera" },
+      el("div", {}, el("h2", { id: "t-pfirma" }, "Con quién firma"),
+        el("p", { class: "tarjeta__descripcion" }, `De sus ${numero(total)} proyectos del período, cuántos firmó junto con al menos un legislador de cada partido, y con quiénes firmó más veces.`))),
+    el("div", { class: "tarjeta__cuerpo dos-columnas" },
+      el("div", {}, el("h3", {}, "Por partido"),
+        el("ul", { class: "bloques-sim" }, fc.partidos.map((b) => el("li", { class: "bloques-sim__fila" },
+          el("span", { class: "bloques-sim__nombre" }, chipPartido(b.partido), " ", partidoNombre(b.partido).replace(/ \(.*\)$/, "")),
+          el("span", { class: "medidor bloques-sim__barra", "aria-hidden": "true" }, el("span", { class: partidoClase(b.partido), vars: { "--w": `${(100 * b.proyectos) / total}%` } })),
+          el("span", { class: "bloques-sim__dato" }, el("strong", {}, numero(b.proyectos)), el("span", { class: "nota" }, ` de ${numero(total)}`)))))),
+      el("div", {}, el("h3", {}, `Los ${numero(fc.legisladores.length)} con quienes más firmó`),
+        el("ol", { class: "top-firma" }, fc.legisladores.map((x) => {
+          const o = (x.camara === d.clave && d.porId.get(x.id)) || { id: x.id, nombre: x.nombre, partido: x.partido };
+          return el("li", { class: "top-firma__fila" }, avatar(o),
+            el("a", { href: enlaceLegislador(o, x.camara || d.clave) }, x.nombre),
+            chipPartido(x.partido),
+            el("span", { class: "top-firma__dato" }, el("strong", {}, numero(x.proyectos)), el("span", { class: "nota" }, x.proyectos === 1 ? " proyecto" : " proyectos")));
+        })))));
+}
+
 // ---------- Panel ----------
 function metodologia() {
   return el("details", { class: "tarjeta__metodologia panel-metodologia" }, el("summary", {}, "Fuente, método y límites"),
@@ -228,6 +342,10 @@ export function crearPanelProyectos({ d, l, P, cambiar, guardar, SUBS, subpestan
       const clave = `${per.clave}`;
       if (!tabla || clave !== clavePrevia) { tabla = tablaProyectos({ ...ctxBase, periodo: per, guardar }); clavePrevia = clave; }
       c.lista.replaceChildren(resumen(P, per, part, d.info.nombreLargo), P.proyectos.length ? tabla : "");
+    }
+    if (sub === "analisis") {
+      const ancho = Math.max(280, Math.floor(c.analisis.getBoundingClientRect().width || 600) - 48);
+      c.analisis.replaceChildren(seccionTiempo({ ...ctxBase, ancho }), seccionEmbudoCamara(ctxBase), seccionFirma(ctxBase));
     }
   }
   return { nodo, dibujar };
