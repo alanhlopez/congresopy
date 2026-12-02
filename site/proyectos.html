@@ -6,10 +6,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="color-scheme" content="light dark">
   <title>Proyectos · Hesakã · Congreso del Paraguay · 2023–2028</title>
-  <meta name="description" content="Proyectos presentados por cada legislador del Congreso del Paraguay (en preparación).">
+  <meta name="description" content="Proyectos de ley, declaraciones y resoluciones presentados en el Congreso del Paraguay desde julio de 2023: firmantes, estado y votación nominal.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/congreso.css">
   <script type="module" src="assets/js/congreso/main.js"></script>
+  <script type="module" src="assets/js/congreso/paginas/proyectos.js"></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -85,23 +86,71 @@
     <header class="encabezado-pagina">
       <p class="eyebrow">Congreso del Paraguay · 2023–2028</p>
       <h1>Proyectos</h1>
-      <p class="bajada">Qué propuso cada legislador: proyectos de ley, declaraciones y resoluciones, con quién los firmó y en qué terminaron.</p>
+      <p class="bajada">Proyectos de ley, de declaración y de resolución, y otras iniciativas como juicios políticos e interpelaciones, presentados en cada cámara desde julio de 2023: quiénes los firmaron y en qué terminaron.</p>
     </header>
 
-    <section class="tarjeta" aria-labelledby="t-plan">
+    <div class="selector-periodo" id="controles">
+      <div class="segmentado" role="group" aria-label="Cámara" id="selector-camara">
+        <button type="button" data-camara="senado" aria-pressed="true">Senado</button>
+        <button type="button" data-camara="diputados" aria-pressed="false">Diputados</button>
+      </div>
+      <div id="selector-periodo"></div>
+      <label class="interruptor"><input type="checkbox" id="f-part"> <span>Incluir pensiones, declaraciones de interés y otros de alcance particular</span></label>
+    </div>
+
+    <section class="seccion" aria-labelledby="t-resumen">
+      <h2 id="t-resumen" class="sr">Resumen de la cámara</h2>
+      <div id="resumen"><div class="esqueleto" aria-hidden="true"><span></span><span></span><span></span></div></div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="t-lista">
       <div class="tarjeta__cabecera">
         <div>
-          <h2 id="t-plan">En preparación</h2>
-          <p class="tarjeta__descripcion">Esta sección necesita los expedientes y su autoría, que todavía no están en los datos del sitio.</p>
+          <h2 id="t-lista">Proyectos presentados en la <span id="nombre-camara">Cámara de Senadores</span></h2>
+          <p class="tarjeta__descripcion" id="conteo" aria-live="polite"></p>
         </div>
-        <div class="tarjeta__acciones"><a class="boton" href="votaciones.html">Ver votaciones <span aria-hidden="true">→</span></a></div>
       </div>
-      <div class="tarjeta__cuerpo">
-        <ul class="proximamente">
-          <li><strong>Proyectos de cada legislador</strong><span>Con su rol (autor o cofirmante), la fecha de ingreso y el estado.</span></li>
-          <li><strong>Evolución en el tiempo</strong><span>Proyectos presentados por mes, comparados con el promedio de la cámara.</span></li>
-          <li><strong>Cofirmas</strong><span>Con quién presenta proyectos cada legislador y entre qué bancadas.</span></li>
-        </ul>
+      <div class="tarjeta__filtros">
+        <form class="filtros" id="filtros" role="search">
+          <label class="filtro filtro-ancho">Buscar
+            <input type="search" id="f-q" name="q" placeholder="Palabras del título o número de expediente" autocomplete="off">
+          </label>
+          <label class="filtro">Tipo
+            <select id="f-tipo" name="tipo">
+              <option value="">Todos los tipos</option>
+              <option value="ley">Proyecto de ley</option>
+              <option value="declaracion">Proyecto de declaración</option>
+              <option value="resolucion">Proyecto de resolución</option>
+              <option value="otro">Otra iniciativa (juicio político, interpelación…)</option>
+            </select>
+          </label>
+          <label class="filtro">Estado
+            <select id="f-estado" name="estado"><option value="">Todos los estados</option></select>
+          </label>
+          <label class="filtro">Alcance
+            <select id="f-alc" name="alc">
+              <option value="">Todos</option>
+              <option value="general">General</option>
+              <option value="particular">Particular</option>
+            </select>
+          </label>
+          <label class="filtro">Año
+            <select id="f-anio" name="anio"><option value="">Todos los años</option></select>
+          </label>
+          <label class="filtro">Firmante
+            <select id="f-autor" name="autor"><option value="">Cualquiera</option></select>
+          </label>
+          <label class="filtro">Partido
+            <select id="f-partido" name="partido"><option value="">Cualquiera</option></select>
+          </label>
+        </form>
+      </div>
+      <div class="tarjeta__lista lista-votaciones">
+        <div class="columnas-votaciones columnas-proyectos" aria-hidden="true"><span>Fecha</span><span>Proyecto</span><span>Firmantes</span><span>Estado</span><span>Votación nominal</span><span>Fuente</span></div>
+        <div id="lista">
+          <div class="esqueleto" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <p class="sr">Cargando datos…</p>
+        </div>
       </div>
     </section>
 
@@ -109,13 +158,16 @@
       <h2 id="metodo-titulo">Fuente, método y límites</h2>
       <dl>
         <dt>Fuente</dt>
-        <dd>Votaciones nominales y electrónicas publicadas en <a href="https://silpy.congreso.gov.py/" rel="noopener">SILpy</a>, el Sistema de Información Legislativa del Congreso Nacional (CC BY 4.0). Última votación incluida: <span data-actualizado>—</span>.</dd>
+        <dd>Expedientes publicados en <a href="https://silpy.congreso.gov.py/" rel="noopener">SILpy</a>, el Sistema de Información Legislativa del Congreso Nacional (CC BY 4.0): la búsqueda avanzada de expedientes (firmantes, tipo, estado) y la página de cada proyecto de ley (trámite, votaciones y ley). Proyectos ingresados hasta el <span id="hasta">—</span>.</dd>
         <dt>Método</dt>
-        <dd>Se van a usar los expedientes publicados en SILpy (autores, cofirmantes, estado y materia).</dd>
+        <dd>Embudo de los proyectos de ley, acumulado (cada etapa cuenta los que llegaron al menos hasta ahí): con dictamen = alguna comisión dictaminó, o lo superó (los tratados sobre tablas pasan sin dictamen); media sanción = aprobado en la cámara de origen; sancionado = aprobado por las dos cámaras (o sanción automática); promulgado = el Ejecutivo lo promulgó. Declaraciones, resoluciones y otras iniciativas (juicio político, interpelación, resolución bicameral) toman su estado del listado de SILpy; en un juicio político, «aprobado» es que Diputados formuló la acusación. Alcance particular: pensiones graciables, declaraciones de interés, inmuebles (desafectaciones, expropiaciones, transferencias), denominaciones y honores, detectados con reglas sobre el título.</dd>
         <dt>Límites</dt>
         <dd>
           <ul>
-            <li>Todavía no hay datos: nada de esta página es un resultado.</li>
+            <li>SILpy no distingue al autor de los cofirmantes: publica la lista de firmantes en orden alfabético.</li>
+            <li>Los pedidos de informe no se listan acá (son pedidos de información, no proyectos).</li>
+            <li>La mayoría de los proyectos se vota a mano alzada: solo las votaciones nominales registran el voto de cada legislador.</li>
+            <li>La regla de alcance puede fallar en títulos raros; el título original de SILpy está en cada fila.</li>
           </ul>
         </dd>
       </dl>

@@ -40,12 +40,16 @@ Hecho:
 - **Tests:** 91 en verde (regresión del análisis contra el prototipo, reglas del sitio, pipeline sin red).
 
 Pendiente:
-- **Proyectos (fase 1b):** la API vieja da 502; la nueva (`https://datos.congreso.gov.py/opendata/api`) responde, pero sus datos están congelados a fines de 2023 (verificado el 17/11/2026), así que no sirve para 2024-2026.
-  Camino vigente (21/11/2026): la búsqueda avanzada de SILpy, en `pipeline/silpy_expedientes.py` → `silver/expedientes/`
-  (número, tipo, título, fecha, cámara, iniciativa, estado, etapa, número de ley e ids de autores). Ya no hace falta
-  la copia de un tercero. Primer snapshot (21/11/2026): 11.746 expedientes (1.606 proyectos de ley, 6.377 pedidos de
-  informes, 2.908 declaraciones), 18.114 autorías, todas de legisladores del mandato; 386 requests. Falta: el rol (autor/cofirmante) y el trámite, que están en `/web/expediente/{id}`
-  (una request por expediente), y la página Proyectos.
+- **Proyectos (fase 1b), en curso (01/12/2026):** listado desde la búsqueda avanzada (`silpy_expedientes.py`) y
+  página de cada proyecto de ley (`expedientes_detalle.py`), pestaña «¿Qué propuso?» del perfil y página Proyectos
+  (`proyectos.py`). Decisiones del responsable (01/12/2026): SILpy no distingue autor de cofirmante (la lista de
+  firmantes viene en orden alfabético), así que todos son «Firmante» con «solo» o «con N más»; los pedidos de
+  informe van aparte (línea propia y en el encabezado del perfil); las páginas de expediente se vuelven a bajar
+  solo cuando cambian el estado o la etapa del listado (`actualizar`); el alcance particular incluye honores, y
+  una ley que declara de interés una obra queda como particular (regla simple; se puede afinar). Pendiente: correr
+  `silpy_expedientes.py listar` + `expedientes_detalle.py actualizar` periódicamente (no está en ningún workflow:
+  son ~400 requests a 3 s); páginas de declaraciones y resoluciones (3.490, ~3,5 h) si hace falta la fecha de su
+  última etapa; la API vieja da 502 y la nueva está congelada en 2023 (no sirve).
 - **Disciplina de bloque por fecha:** necesita más fotos semanales de la nómina (se juntan solas).
 - **Actualizar comisiones y fichas:** volver a bajar fichas es una excepción a la regla de bronze/; acordarla
   (por ejemplo, una vez por año después del 1 de julio).

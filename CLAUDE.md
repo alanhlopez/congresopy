@@ -87,8 +87,37 @@ El listado cambia (estado, etapa), así que se guarda completo como snapshot fec
 (si se corta, se vuelve a correr y sigue) y `completo.txt` marca que terminó. Va a 3 s entre requests (no 1,5): con 1,5 s
 SILpy respondió 403 en esta búsqueda después de ~330 requests (21/11/2026); ante un 403, parar y seguir otro día. Salida: `expediente.csv` (id,
 número, cámara, tipo, iniciativa, fecha de ingreso, estado, etapa, origen, número de ley, acápite) y `autor.csv`
-(id_expediente, orden, id_autor). El listado no distingue autor principal de cofirmante: está en la página de
-cada expediente (`/web/expediente/{id}`, con trámite, autores, dictámenes y votaciones), que todavía no se baja.
+(id_expediente, orden, id_autor). SILpy no distingue autor de cofirmante en ningún lado: la pestaña Autores de cada
+expediente los lista en orden alfabético por apellido (verificado con 29 expedientes, 01/12/2026). Todos son
+«firmantes».
+
+Página de cada expediente (`pipeline/expedientes_detalle.py`, `/web/expediente/{id}`): por ahora solo proyectos de
+ley (1.606; las declaraciones y resoluciones usan el estado del listado). `descargar` baja las que faltan a
+`bronze/silpy/expedientes/detalle/{id}.html` (3 s, ante un 403 corta con código 2) y anota en
+`silver/expedientes/detalle_descargas.csv` el estado y la etapa del listado en ese momento. `actualizar` vuelve a
+bajar, como `{id}_{AAAA-MM-DD}.html`, solo las que cambiaron de estado o etapa en el listado desde entonces (excepción
+acordada el 01/12/2026, como los snapshots del listado; el parser usa la versión más reciente). La página y el listado
+nombran las etapas distinto: no se comparan entre sí. `silver` escribe `tramite.csv` (fecha, sesión, cámara, trámite,
+subetapa, resultado), `ley.csv` (número, promulgación, publicación) y `expediente_votacion.csv` (ids de votación de la
+pestaña Votaciones; por número de expediente para lo que no tiene página). La página trae el email de cada firmante:
+no se pasa a silver/.
+
+```bash
+$P pipeline/silpy_expedientes.py listar && $P pipeline/expedientes_detalle.py actualizar   # con red
+$P pipeline/expedientes_detalle.py descargar      # las que faltan (con red)
+$P pipeline/expedientes_detalle.py silver && $P pipeline/exportar_sitio.py
+```
+
+`pipeline/proyectos.py` (lo llama `exportar_sitio.py`, sin red) arma «¿Qué propuso?» y la página Proyectos: título
+(acápite sin «presentado por…»), alcance por reglas sobre el título (`ALCANCE`: particular = pensión graciable,
+inmueble, denominación, declaración de interés u honores; revisada con 30 ejemplos el 01/12/2026), estado y embudo
+acumulado de los proyectos de ley desde el trámite (con dictamen, media sanción, sancionado, promulgado; aparte
+objetado —vetado—, rechazado, archivado, retirado), estado de declaraciones y resoluciones desde el listado, y por
+legislador y período: resumen (con y sin alcance particular), mediana de la cámara (mínimo 5 proyectos de ley), series
+por tipo y alcance, y con quién firma. Además de leyes, declaraciones y resoluciones entran las otras iniciativas
+firmadas por legisladores (juicio político, citación e interpelación, resolución bicameral…: tipo `otro`, con `subtipo`).
+Los pedidos de informe se cuentan aparte. Las claves usan «objetado», no
+«vetado»: `test_sin_indice_del_ejecutivo` rechaza claves que empiecen con «veto».
 
 ### Actualización automática (GitHub Actions)
 
@@ -180,12 +209,12 @@ $P tools/capturas.py "legislador.html#camara=diputados&id=101431&sub=analisis" -
 | `index.html` | Resumen de cada cámara y últimas votaciones | — |
 | `camaras.html` | Composición actual: hemiciclo por partido o agrupado por bancada | `camara`, `vista` |
 | `legisladores.html` | Listado de las dos cámaras con búsqueda y filtros | `q`, `camara`, `partido`, `departamento`, `estado`, `orden` |
-| `legislador.html` | Perfil: «¿Cómo votó?» con selector de período (mandato, 12 meses, período legislativo) y subpestañas Lista (conteos + historial), Análisis (votos o presencia por semana/mes/año, similitud con legisladores y partidos) y Datos abiertos (descargas por legislador); «Comisiones» | `camara`, `id`, `vista`, `sub`, `periodo`, `gran`, `graf`, `sim`, `con`, `q`, `voto`, `tipo`, `anio` |
+| `legislador.html` | Perfil: encabezado con proyectos y pedidos de informe del mandato; «¿Cómo votó?» con selector de período (mandato, 12 meses, período legislativo) y subpestañas Lista (conteos + historial), Análisis (votos o presencia por semana/mes/año, similitud con legisladores y partidos) y Datos abiertos (descargas por legislador); «¿Qué propuso?» (`paginas/perfil-proyectos.js`: mismo selector y subpestañas; Lista con tarjetas, embudo de sus proyectos de ley, interruptor de alcance particular y tabla filtrable; Análisis con proyectos en el tiempo, embudo frente a la mediana de la cámara y con quién firma; Datos abiertos); «Comisiones» | `camara`, `id`, `vista`, `sub`, `periodo`, `gran`, `graf`, `sim`, `con`, `q`, `voto`, `tipo`, `anio`; de «¿Qué propuso?»: `part`, `pgran`, `pq`, `ptipo`, `pfirma`, `pestado`, `palc`, `panio` |
 | `votaciones.html` | Votaciones de una cámara con buscador y filtros | `camara`, `q`, `tipo`, `anio`, `res` |
 | `votacion.html` | Detalle: textos, totales, hemiciclo por voto, votos por partido y lista nominal | `camara`, `id` |
 | `votometro.html` | Votómetro, en este orden: buscador de legisladores (lo resalta en todo), ausentismo selectivo (vetos vs. resto), mapa político en el tiempo (ventanas de 12 meses; buscador «Seguir a un legislador» y animación «¿Cómo se lee este gráfico?» con los datos reales en `lib/animacion-mapa.js`: 4 pasos, controles, viñetas estáticas con prefers-reduced-motion), posición y asistencia, posición política estimada (una fila por partido con su mediana y los «cruzados»; el mapa 2D experimental plegado debajo); las tres secciones de posición comparten la medida (Coincidencia con la ANR o Escalamiento), disciplina de partido (ranking, «se apartó», cohesión de Rice), el voto decisivo y más veces del lado ganador | `camara`, `periodo`, `partido`, `aparto`, `seleccionado`, `medida`; `seccion=tiempo` (de un solo uso: «Ver su recorrido» en el perfil baja al mapa en el tiempo y se borra del hash) |
 | `asistencia.html` | Presencia en votaciones nominales del mandato: buscador de legisladores (resalta a la persona en todos los gráficos), indicadores y enjambre, por partido, mensual y mapa legislador × mes, consenso vs. reñidas y mensajes/vetos del Ejecutivo, sala vacía | `camara`, `orden`, `seleccionado` |
-| `proyectos.html` | En preparación (fase 1b: expedientes y autoría) | — |
+| `proyectos.html` | Proyectos de ley, declaración y resolución de cada cámara: período, interruptor de alcance particular, tarjetas y embudo de la cámara, y lista con filtros (texto, tipo, estado, alcance, año, firmante, partido) | `camara`, `periodo`, `part`, `q`, `tipo`, `estado`, `alc`, `anio`, `autor`, `partido` |
 | `datos.html` | Datos abiertos: archivos del manifiesto, formato y licencia | — |
 | `acerca.html` | Qué es el proyecto, fuentes, metodología resumida, crédito a datacp.ar y licencia | — |
 
@@ -261,6 +290,11 @@ rompe; cambiar la lógica sí. Los datos vivos (`salidas/`, `site/datos/`) se re
 - `test_red.py`: reintentos ante timeout, conexión caída y 5xx; nunca ante 403, 404 o 400 (sesión falsa, sin esperas).
 - `test_listados.py`: política de listados (cerrado nunca se rebaja; abierto con snapshot fechado diario;
   sin contacto no hay request), con una sesión falsa, sin red.
+- `test_proyectos.py`: con páginas reales de expedientes (`tests/fixtures/silpy/expediente_*.html`): trámite, ley y
+  votaciones; estado y embudo (promulgada, sanción automática, rechazo en la revisora que no es final, rechazada en
+  origen, retirada, objeción); la regla de alcance con los ejemplos revisados; cálculos con datos sintéticos (resumen,
+  mediana de la cámara, con quién firma, series); descarga sin repetir, registro, `actualizar` solo lo que cambió, 403
+  que corta y sin contacto no hay request; y los archivos del sitio al día y recalculados desde silver/expedientes/.
 - `test_expedientes.py`: con el formulario y un resultado real de la búsqueda avanzada (fixtures de SILpy):
   campos por etiqueta y no por id de JSF, filas validadas contra `rowCount`, partición de rangos grandes, snapshot
   que se completa sin repetir búsquedas, silver/ sin duplicados y sin contacto no hay request.
@@ -329,6 +363,11 @@ rompe; cambiar la lógica sí. Los datos vivos (`salidas/`, `site/datos/`) se re
     `poder_ejecutivo` compara la presencia en votaciones sobre mensajes y vetos del Ejecutivo con el resto:
     `tema_pe()` usa la misma regla de texto que la `categoria` de `codificar.py` (lo verifica un test), pero
     NO la dirección del voto, que sigue sin publicarse.
+  - `{camara}/proyectos.json`: página Proyectos (`pipeline/proyectos.py`): por período, resumen y embudo de la
+    cámara (con y sin alcance particular), y la lista de proyectos de ley, declaración y resolución que ingresaron
+    por esa cámara, con firmantes, alcance, estado, etapas y última votación nominal. Unos 2,3 MB entre las dos.
+  - `{camara}/legisladores/{id}/proyectos.json` y `proyectos.csv` (también para quien no firmó ninguno): pestaña
+    «¿Qué propuso?»; los cuenta `por_legislador` en el manifiesto.
   - `{camara}/presencia.json`: ranking de menor presencia de Inicio (últimos 12 meses hasta la última votación
     de la cámara; solo en ejercicio y con al menos la mitad de las votaciones posibles; puestos 1 a 3 con
     empates; mediana). Lo calcula `exportar_presencia()`; quien preside figura con su voto (verificado con la
