@@ -394,6 +394,10 @@ rompe; cambiar la lógica sí. Los datos vivos (`salidas/`, `site/datos/`) se re
   coincide, no se escribe en silver/ y se reporta. Implementado en `silpy_votos.parsear_bronze()`:
   `reparsear` escribe solo las válidas, lista las rechazadas en stderr y termina con código 1; `detalle` las
   deja en bronze/ sin pasarlas a silver/. La columna `valida` de `votacion.csv` queda siempre en True.
+- `resultado` sale de la insignia de SILpy, que es el resultado del punto del orden del día, no el de esa votación.
+  Cuando el «Resultado:» junto a la moción (solo en Diputados) dice «sin quorum», el parser guarda `SIN QUÓRUM`
+  (108505 y 108509: insignia APROBADO, sin quórum; el proyecto se aprobó en la votación siguiente). Los demás
+  desacuerdos entre los dos (unos 30, por ejemplo POSTERGADO frente a «Aprobado en general») no se tocan.
 - Los IDs de período son compartidos por las dos cámaras: 100217=2023-24, 100237=2024-25,
   100257=2025-26, 100267=2026-27.
 - silver/ es el contrato de datos del proyecto. Hoy se alimenta scrapeando SILpy, pero en el futuro puede

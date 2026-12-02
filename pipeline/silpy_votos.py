@@ -58,6 +58,10 @@ def _txt(el):
     return " ".join(el.get_text(" ", strip=True).split()) if el else None
 
 
+SIN_QUORUM = "SIN QUÓRUM"
+RE_SIN_QUORUM = re.compile(r"Resultado:.*sin\s+qu[oó]rum", re.I | re.S)
+
+
 def parsear_detalle(html: str, id_votacion: int):
     soup = BeautifulSoup(html, "html.parser")
 
@@ -86,6 +90,11 @@ def parsear_detalle(html: str, id_votacion: int):
         "observacion": _txt(obs[0]) if obs else None,
         "mocion": _txt(soup.select_one("span.estiloDescripcion")),
     }
+    # La insignia es el resultado del punto del orden del día, no el de esta votación. En Diputados, el
+    # «Resultado:» junto a la moción dice qué pasó en esta: si no hubo quórum, eso es lo que vale (108505:
+    # insignia APROBADO, «No se reúne los votos requeridos (sin quorum»; el proyecto se aprobó en la 108506).
+    if any(RE_SIN_QUORUM.search(o.get_text(" ")) for o in obs[1:]):
+        meta["resultado"] = SIN_QUORUM
 
     # --- Sumario de votos (etiqueta seguida de su número) ---
     sumario = {}

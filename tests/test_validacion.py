@@ -62,3 +62,16 @@ def test_reparsear_no_escribe_rechazadas_y_falla(tmp_path):
     assert ids == {"104208"}
     ids_voto = {row["id_votacion"] for row in csv.DictReader(open(silver / "senado" / "voto.csv", encoding="utf-8"))}
     assert ids_voto == {"104208"}
+
+
+def test_sin_quorum_no_se_publica_como_aprobado():
+    """La insignia de SILpy es el resultado del punto del orden del día. 108505 y 108506 votan el mismo proyecto
+    en la misma sesión: las dos traen la insignia APROBADO, pero la primera quedó sin quórum (lo dice el
+    «Resultado:» junto a la moción) y recién la segunda lo aprobó."""
+    carpeta = FIXTURE.parent
+    sin, _ = sv.parsear_detalle((carpeta / "108505.html").read_text(encoding="utf-8"), 108505)
+    con, _ = sv.parsear_detalle((carpeta / "108506.html").read_text(encoding="utf-8"), 108506)
+    assert sin["resultado"] == "SIN QUÓRUM"
+    assert (sin["total_si"], sin["total_ausente"]) == (38, 42)
+    assert con["resultado"] == "APROBADO"
+    assert sin["expediente"] == con["expediente"] == "D-2692199"

@@ -773,11 +773,11 @@ fecha,id_votacion,expediente,su_voto,resultado,url
 2026-05-12,108475,D-2693111,SI,APROBADO,https://silpy.congreso.gov.py/web/votacion/108475
 2026-05-19,108485,S-2502242,AUSENTE,SE RATIFICA,https://silpy.congreso.gov.py/web/votacion/108485
 2026-05-19,108495,S-2502991,AUSENTE,APROBADO CON MODIFICACIONES,https://silpy.congreso.gov.py/web/votacion/108495
-2026-05-19,108505,D-2692199,SI,APROBADO,https://silpy.congreso.gov.py/web/votacion/108505
+2026-05-19,108505,D-2692199,SI,SIN QUÓRUM,https://silpy.congreso.gov.py/web/votacion/108505
 2026-05-19,108506,D-2692199,SI,APROBADO,https://silpy.congreso.gov.py/web/votacion/108506
 2026-05-19,108507,S-2502950,NO,RECHAZADO,https://silpy.congreso.gov.py/web/votacion/108507
 2026-05-19,108508,S-2502195,SI,NO SE RATIFICA,https://silpy.congreso.gov.py/web/votacion/108508
-2026-05-19,108509,S-2502123,SI,APROBADO,https://silpy.congreso.gov.py/web/votacion/108509
+2026-05-19,108509,S-2502123,SI,SIN QUÓRUM,https://silpy.congreso.gov.py/web/votacion/108509
 2026-05-19,108510,S-2503042,SI,APRUEBA (SANCIONA PARTE NO OBJETADA),https://silpy.congreso.gov.py/web/votacion/108510
 2026-05-19,108515,S-2502123,SI,APROBADO,https://silpy.congreso.gov.py/web/votacion/108515
 2026-05-19,108525,S-2503042,SI,APRUEBA (SANCIONA PARTE NO OBJETADA),https://silpy.congreso.gov.py/web/votacion/108525

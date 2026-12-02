@@ -102,6 +102,7 @@ const RESULTADOS = {
   "SE RATIFICA": ["Se ratifica", "neutro"],
   "NO SE RATIFICA": ["No se ratifica", "neutro"],
   "POSTERGADO": ["Postergado", "neutro"],
+  "SIN QUÓRUM": ["Sin quórum", "neg"],
   "PARTE APRUEBA/PARTE RECHAZA": ["Aprueba una parte y rechaza otra", "neutro"],
   "DECLARA CULPABLE EN MAYORÍA 2/3 Y SEPARA DEL CARGO": ["Culpable por 2/3: separado del cargo", "neutro"],
   "DESTITUYE (MAYORÍA ABSOLUTA)": ["Destituye (mayoría absoluta)", "neutro"],
