@@ -5,7 +5,7 @@ import { alCambiarHash, escribirEstado, leerEstado } from "../lib/estado.js";
 import { normalizar, numero } from "../lib/formato.js";
 import { coincide, filaVotacion, leyendaVotos, listaPaginada, textoBusqueda } from "../lib/componentes.js";
 
-const DEFECTOS = { camara: "senado", q: "", tipo: "todas", anio: "", res: "" };
+const DEFECTOS = { camara: "senado", q: "", tipo: "todas", anio: "", res: "", pag: "" };
 const campos = { q: $("#f-q"), tipo: $("#f-tipo"), anio: $("#f-anio"), res: $("#f-res") };
 const busqueda = new WeakMap();
 let anioCamara = "";
@@ -55,16 +55,18 @@ async function aplicar() {
     $("#conteo").textContent = xs.length === d.votaciones.length
       ? `${numero(xs.length)} votaciones nominales`
       : `${numero(xs.length)} de ${numero(d.votaciones.length)} votaciones nominales`;
-    listaPaginada($("#lista"), xs, (v) => filaVotacion(v, d.clave), { paso: 40, vacio: "Ninguna votación nominal coincide con esos filtros. La búsqueda cubre solo votaciones nominales: lo que se vota a mano alzada no queda registrado con el voto de cada legislador." });
+    listaPaginada($("#lista"), xs, (v) => filaVotacion(v, d.clave), { paso: 25, pagina: e.pag,
+      alCambiarPagina: (n) => guardar({ pag: n > 1 ? String(n) : "" }), vacio: "Ninguna votación nominal coincide con esos filtros. La búsqueda cubre solo votaciones nominales: lo que se vota a mano alzada no queda registrado con el voto de cada legislador." });
   } catch (err) {
     mostrarError($("#lista"), `No se pudieron cargar los datos: ${err.message}`);
   }
 }
 
+/** Guarda filtros y cambios en el #hash y vuelve a dibujar. Salvo que se pida una página, vuelve a la 1. */
 function guardar(cambios = {}) {
-  const e = { ...leerEstado(DEFECTOS), ...Object.fromEntries(Object.entries(campos).map(([k, c]) => [k, c.value.trim()])), ...cambios };
+  const e = { ...leerEstado(DEFECTOS), ...Object.fromEntries(Object.entries(campos).map(([k, c]) => [k, c.value.trim()])), pag: "", ...cambios };
   escribirEstado(e, DEFECTOS);
-  aplicar();
+  return aplicar();
 }
 
 $("#filtros").addEventListener("submit", (ev) => ev.preventDefault());

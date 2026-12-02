@@ -10,7 +10,7 @@ import { conectar } from "../lib/tooltip.js";
 import { anchoTexto, escala } from "../lib/graficos.js";
 import { segmentado } from "./perfil-analisis.js";
 
-export const DEFECTOS_PROYECTOS = { part: "", pgran: "mes", pq: "", ptipo: "", pfirma: "", pestado: "", palc: "", panio: "" };
+export const DEFECTOS_PROYECTOS = { part: "", pgran: "mes", pq: "", ptipo: "", pfirma: "", pestado: "", palc: "", panio: "", ppag: "" };
 
 export const TIPOS = [["ley", "Proyecto de ley", "t-ley"], ["declaracion", "Proyecto de declaración", "t-decl"], ["resolucion", "Proyecto de resolución", "t-res"],
   ["otro", "Otra iniciativa (juicio político, interpelación…)", "t-otro"]];
@@ -147,6 +147,7 @@ function tablaProyectos(ctx) {
   };
   const conteo = el("p", { class: "tarjeta__descripcion", "aria-live": "polite" });
   const lista = el("div");
+  let pagina = Number(e.ppag) || 1;
   const filtrar = () => {
     const f = Object.fromEntries(Object.entries(campos).map(([k, c]) => [k, c.value.trim()]));
     const per = ctx.periodo;
@@ -156,10 +157,12 @@ function tablaProyectos(ctx) {
       && (!f.pfirma || (f.pfirma === "solo") === (p.firmantes === 1))
       && (!f.pq || coincide(p._busqueda ??= textoBusqueda(p), f.pq)));
     conteo.textContent = `${numero(xs.length)} de ${numero(enPer.length)} proyectos del período`;
-    listaPaginada(lista, xs, (p) => filaProyecto(p), { paso: 50, vacio: "Ningún proyecto coincide con esos filtros." });
+    listaPaginada(lista, xs, (p) => filaProyecto(p), { paso: 25, pagina, vacio: "Ningún proyecto coincide con esos filtros.",
+      alCambiarPagina: (n) => { pagina = n; guardar({ ppag: n > 1 ? String(n) : "" }); filtrar(); } });
     return f;
   };
-  for (const [k, c] of Object.entries(campos)) c.addEventListener(k === "pq" ? "input" : "change", () => guardar(filtrar()));
+  // Con otros filtros, de vuelta a la página 1
+  for (const [k, c] of Object.entries(campos)) c.addEventListener(k === "pq" ? "input" : "change", () => { pagina = 1; guardar({ ...filtrar(), ppag: "" }); });
   filtrar();
   return el("section", { class: "tarjeta", "aria-labelledby": "t-proyectos" },
     el("div", { class: "tarjeta__cabecera" }, el("div", {}, el("h2", { id: "t-proyectos" }, "Sus proyectos"), conteo)),

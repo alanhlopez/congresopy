@@ -9,7 +9,7 @@ import { avatar, coincide, listaPaginada } from "../lib/componentes.js";
 import { segmentado } from "./perfil-analisis.js";
 import { ESTADOS, TIPOS, embudoBarras, filaProyecto, textoBusqueda } from "./perfil-proyectos.js";
 
-const DEFECTOS = { camara: "senado", periodo: "mandato", part: "", q: "", tipo: "", estado: "", alc: "", anio: "", autor: "", partido: "" };
+const DEFECTOS = { camara: "senado", periodo: "mandato", part: "", q: "", tipo: "", estado: "", alc: "", anio: "", autor: "", partido: "", pag: "" };
 const campos = { q: $("#f-q"), tipo: $("#f-tipo"), estado: $("#f-estado"), alc: $("#f-alc"), anio: $("#f-anio"), autor: $("#f-autor"), partido: $("#f-partido") };
 let cargada = "";
 
@@ -92,17 +92,19 @@ async function aplicar() {
       && (!e.partido || p.firmantes.some((id) => partidoDe(id) === e.partido))
       && (!e.q || coincide(p._busqueda ??= textoBusqueda(p), e.q)));
     $("#conteo").textContent = `${numero(xs.length)} de ${numero(enPer.length)} proyectos del período`;
-    listaPaginada($("#lista"), xs, (p) => filaProyecto(p, firmantes(p, d)), { paso: 50, vacio: "Ningún proyecto coincide con esos filtros." });
+    listaPaginada($("#lista"), xs, (p) => filaProyecto(p, firmantes(p, d)), { paso: 25, pagina: e.pag,
+      alCambiarPagina: (n) => guardar({ pag: n > 1 ? String(n) : "" }), vacio: "Ningún proyecto coincide con esos filtros." });
   } catch (err) {
     mostrarError($("#lista"), `No se pudieron cargar los datos: ${err.message}`);
   }
 }
 
+/** Guarda filtros y cambios en el #hash y vuelve a dibujar. Salvo que se pida una página, vuelve a la 1. */
 function guardar(cambios = {}) {
   const e = { ...leerEstado(DEFECTOS), ...Object.fromEntries(Object.entries(campos).map(([k, c]) => [k, c.value.trim()])),
-    part: $("#f-part").checked ? "1" : "", ...cambios };
+    part: $("#f-part").checked ? "1" : "", pag: "", ...cambios };
   escribirEstado(e, DEFECTOS);
-  aplicar();
+  return aplicar();
 }
 
 $("#filtros").addEventListener("submit", (ev) => ev.preventDefault());

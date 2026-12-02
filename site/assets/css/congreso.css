@@ -1640,3 +1640,24 @@ h3 { font-size: var(--t-md); line-height: 1.3; margin: 0 0 var(--e-2); }
 #resumen { display: flex; flex-direction: column; gap: var(--e-3); }
 #resumen > .nota { margin: 0; }
 
+/* ============================== Paginación numerada ============================== */
+.lista-pie--paginas { flex-direction: column; align-items: center; gap: var(--e-2); }
+.paginas { display: flex; align-items: center; justify-content: center; gap: var(--e-2); flex-wrap: wrap; }
+.paginas__numeros { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 0.25rem; }
+.paginas__boton {
+  min-width: 2.25rem; min-height: 2.25rem; padding: 0.2rem 0.6rem;
+  border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie);
+  color: var(--texto); font: inherit; font-size: var(--t-sm); font-weight: 600; cursor: pointer;
+}
+.paginas__boton:hover:not(:disabled) { border-color: var(--borde-fuerte); }
+.paginas__boton[aria-current="page"] { background: var(--tinta); border-color: var(--tinta); color: var(--sobre-tinta); }
+.paginas__boton:disabled { opacity: 0.4; cursor: not-allowed; }
+.paginas__salto { padding-inline: 0.2rem; color: var(--texto-suave); }
+.paginas__corto { display: none; font-size: var(--t-sm); color: var(--texto-suave); white-space: nowrap; }
+.paginas__rango { margin: 0; font-size: var(--t-xs); color: var(--texto-suave); }
+.lista[tabindex="-1"]:focus { outline: none; }
+.tarjeta { scroll-margin-top: 5rem; }   /* la cabecera es sticky */
+@media (max-width: 560px) {
+  .paginas__numeros { display: none; }
+  .paginas__corto { display: inline; }
+}

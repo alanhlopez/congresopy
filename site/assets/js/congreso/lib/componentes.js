@@ -191,8 +191,22 @@ export function filaVotacion(v, camara, extra = null) {
     el("div", { class: "fila-votacion__votos" }, barraTotales(v.totales), cifrasVotos(v.totales)));
 }
 
-/** Paginación simple: "Mostrar N más". */
-export function listaPaginada(contenedor, items, render, { paso = 40, vacio = "No hay resultados.", clase = null } = {}) {
+/** Números de página a mostrar alrededor de la actual: [1, "…", 4, 5, 6, "…", 12]. */
+function numerosDePagina(p, total) {
+  const set = new Set([1, total, p - 1, p, p + 1].filter((x) => x >= 1 && x <= total));
+  const xs = [...set].sort((a, b) => a - b);
+  const out = [];
+  xs.forEach((x, k) => { if (k && x - xs[k - 1] > 1) out.push("…"); out.push(x); });
+  return out;
+}
+
+/**
+ * Lista larga. Por defecto, «Mostrar N más». Con alCambiarPagina, paginación numerada: muestra la página `pagina`
+ * (1..n) de a `paso` filas y llama a alCambiarPagina(n) al elegir otra; quien llama guarda la página en el #hash y
+ * vuelve a dibujar. Después se lleva la vista al principio de la tarjeta que contiene la lista y el foco a la lista.
+ */
+export function listaPaginada(contenedor, items, render, { paso = 40, vacio = "No hay resultados.", clase = null, pagina = null, alCambiarPagina = null } = {}) {
+  if (alCambiarPagina) return listaNumerada(contenedor, items, render, { paso, vacio, clase, pagina, alCambiarPagina });
   let mostrados = 0;
   const ul = el("ul", { class: ["lista", clase] });
   const mas = el("button", { type: "button", class: "boton boton-secundario" });
@@ -208,5 +222,33 @@ export function listaPaginada(contenedor, items, render, { paso = 40, vacio = "N
   mas.addEventListener("click", () => { siguiente(); revisarRecortes(ul); });
   contenedor.replaceChildren(items.length ? ul : el("p", { class: "vacio" }, vacio), pie);
   siguiente();
+  revisarRecortes(ul);
+}
+
+function listaNumerada(contenedor, items, render, { paso, vacio, clase, pagina, alCambiarPagina }) {
+  const total = Math.max(1, Math.ceil(items.length / paso));
+  const p = Math.min(total, Math.max(1, Number(pagina) || 1));
+  if (!items.length) { contenedor.replaceChildren(el("p", { class: "vacio" }, vacio)); return; }
+  const desde = (p - 1) * paso;
+  const ul = el("ul", { class: ["lista", clase], tabindex: "-1" }, items.slice(desde, desde + paso).map(render));
+  const ir = async (n) => {
+    await alCambiarPagina(n);   // puede volver a dibujar de forma asíncrona (Votaciones, Proyectos)
+    const lista = contenedor.querySelector("ul.lista");
+    (contenedor.closest(".tarjeta") || contenedor).scrollIntoView({ block: "start" });
+    lista?.focus({ preventScroll: true });
+  };
+  const boton = (n, texto, etiqueta, extra = null) => el("button", { type: "button", class: ["paginas__boton", extra],
+    "aria-label": etiqueta, disabled: n < 1 || n > total || null, on: { click: () => ir(n) } }, texto);
+  const rango = `${numero(desde + 1)}–${numero(Math.min(items.length, desde + paso))} de ${numero(items.length)}`;
+  const nav = total > 1 ? el("nav", { class: "paginas", "aria-label": "Páginas de la lista" },
+    boton(p - 1, "‹ Anterior", "Página anterior", "paginas__extremo"),
+    el("ol", { class: "paginas__numeros" }, numerosDePagina(p, total).map((n) => el("li", {},
+      n === "…" ? el("span", { class: "paginas__salto", "aria-hidden": "true" }, "…")
+        : el("button", { type: "button", class: "paginas__boton", "aria-current": n === p ? "page" : null,
+          "aria-label": `Página ${n}`, on: { click: () => ir(n) } }, numero(n))))),
+    el("span", { class: "paginas__corto", "aria-hidden": "true" }, `${p} de ${total}`),
+    boton(p + 1, "Siguiente ›", "Página siguiente", "paginas__extremo")) : null;
+  contenedor.replaceChildren(ul, el("div", { class: "lista-pie lista-pie--paginas" }, nav,
+    el("p", { class: "paginas__rango", "aria-live": "polite" }, `Mostrando ${rango}`)));
   revisarRecortes(ul);
 }

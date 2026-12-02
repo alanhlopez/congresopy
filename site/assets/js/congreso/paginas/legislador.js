@@ -12,7 +12,7 @@ import { fecha, normalizar, numero, partidoNombre, porcentaje } from "../lib/for
 import { anillo, avatar, chipPartido, chipResultado, chipVoto, coincide, enlaceLegislador, enlaceVotacion, listaPaginada, textoBusqueda, tipoCorto, tituloSilpy } from "../lib/componentes.js";
 
 const DEFECTOS = { camara: "", id: "", vista: "votos", sub: "lista", periodo: "mandato", gran: "mes", graf: "voto", sim: "legisladores", con: "",
-  q: "", voto: "", tipo: "todas", anio: "", ...DEFECTOS_PROYECTOS };
+  q: "", voto: "", tipo: "todas", anio: "", pag: "", ...DEFECTOS_PROYECTOS };
 const VISTAS = [["votos", "¿Cómo votó?"], ["proyectos", "¿Qué propuso?"], ["comisiones", "Comisiones"]];
 const SUBS = [["lista", "Lista"], ["analisis", "Análisis"], ["datos", "Datos abiertos"]];
 const perfil = $("#perfil");
@@ -174,13 +174,15 @@ function filtrarHistorial() {
     el("div", { class: "fila-votacion__votos fila-votacion__su-voto" }, el("span", { class: "sr" }, "Su voto: "), chipVoto(f.ch)),
     el("a", { class: "fila-votacion__fuente", href: f.v.url, target: "_blank", rel: "noopener" }, "SILpy ", el("span", { "aria-hidden": "true" }, "↗"),
       el("span", { class: "sr" }, " (la votación en SILpy, se abre en otra pestaña)"))),
-  { paso: 30, vacio: "Ninguna votación nominal coincide con esos filtros. La búsqueda cubre solo votaciones nominales: lo que se vota a mano alzada no queda registrado con el voto de cada legislador." });
+  { paso: 25, pagina: e.pag, alCambiarPagina: (n) => { escribirEstado({ ...leerEstado(DEFECTOS), pag: n > 1 ? String(n) : "" }, DEFECTOS); filtrarHistorial(); },
+    vacio: "Ninguna votación nominal coincide con esos filtros. La búsqueda cubre solo votaciones nominales: lo que se vota a mano alzada no queda registrado con el voto de cada legislador." });
 }
 
 function guardarFiltros() {
   const h = actual.historial;
   const e = leerEstado(DEFECTOS);
   for (const [k, c] of Object.entries(h.campos)) e[k] = c.value.trim();
+  e.pag = "";   // con otros filtros, de vuelta a la página 1
   escribirEstado(e, DEFECTOS);
   filtrarHistorial();
 }
@@ -240,7 +242,9 @@ function filtroPeriodo(clave) {
 }
 
 function cambiar(cambios) {
-  escribirEstado({ ...leerEstado(DEFECTOS), ...cambios }, DEFECTOS);
+  // Otro período: las dos listas vuelven a la página 1
+  const reinicio = "periodo" in cambios ? { pag: "", ppag: "" } : {};
+  escribirEstado({ ...leerEstado(DEFECTOS), ...reinicio, ...cambios }, DEFECTOS);
   dibujarVotos();
   dibujarProyectos();
   if ("periodo" in cambios) filtrarHistorial();
