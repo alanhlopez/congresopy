@@ -157,7 +157,7 @@ function tablaProyectos(ctx) {
       && (!f.pfirma || (f.pfirma === "solo") === (p.firmantes === 1))
       && (!f.pq || coincide(p._busqueda ??= textoBusqueda(p), f.pq)));
     conteo.textContent = `${numero(xs.length)} de ${numero(enPer.length)} proyectos del período`;
-    listaPaginada(lista, xs, (p) => filaProyecto(p), { paso: 25, pagina, vacio: "Ningún proyecto coincide con esos filtros.",
+    listaPaginada(lista, xs, (p) => filaProyecto(p), { paso: 10, pagina, vacio: "Ningún proyecto coincide con esos filtros.",
       alCambiarPagina: (n) => { pagina = n; guardar({ ppag: n > 1 ? String(n) : "" }); filtrar(); } });
     return f;
   };

@@ -1389,8 +1389,10 @@ h3 { font-size: var(--t-md); line-height: 1.3; margin: 0 0 var(--e-2); }
 .selector-periodo__rango { margin: 0; flex-basis: 100%; }
 .segmentado--chico button { min-height: 2rem; padding: 0.2rem 0.7rem; font-size: 0.82rem; }
 .segmentado button:disabled { opacity: 0.4; cursor: not-allowed; }
-.subpestanas { display: flex; gap: var(--e-2); border-bottom: 1px solid var(--borde-fuerte); overflow-x: auto; }
-.subpestana { padding: var(--e-2) var(--e-3); border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: var(--texto-suave); font: inherit; font-weight: 650; white-space: nowrap; cursor: pointer; }
+/* La línea de abajo va como sombra interna (no como borde) y la pestaña activa la tapa sin salirse de la caja: con
+   margin-bottom negativo sobraba 1 px y, por el overflow-x, aparecía una barrita de scroll vertical. */
+.subpestanas { display: flex; gap: var(--e-2); box-shadow: inset 0 -1px 0 var(--borde-fuerte); overflow-x: auto; overflow-y: hidden; }
+.subpestana { padding: var(--e-2) var(--e-3); border: 0; border-bottom: 3px solid transparent; background: none; color: var(--texto-suave); font: inherit; font-weight: 650; white-space: nowrap; cursor: pointer; }
 .subpestana:hover { color: var(--texto); }
 .subpestana[aria-selected="true"] { color: var(--texto); border-bottom-color: var(--acento); }
 .seg-barra { fill: var(--c); }

@@ -221,8 +221,8 @@ $P tools/capturas.py "legislador.html#camara=diputados&id=101431&sub=analisis" -
 JS en `site/assets/js/congreso/`: `main.js` (tema y fecha de datos, en todas las páginas), `lib/` (módulos
 compartidos: `dom.js` arma nodos sin HTML como texto, `estado.js` el #hash, `datos.js` la carga de JSON,
 `formato.js` formatos y catálogos de votos y partidos, `hemiciclo.js` el SVG, `componentes.js` piezas comunes
-(`listaPaginada`: «Mostrar N más» o, con `alCambiarPagina`, paginación numerada de 25 con la página en el #hash —
-historial del perfil `pag`, «¿Qué propuso?» `ppag`, Votaciones y Proyectos `pag`—; un filtro nuevo vuelve a la 1),
+(`listaPaginada`: «Mostrar N más» o, con `alCambiarPagina`, paginación numerada con la página en el #hash —
+de a 10 en el historial del perfil `pag` y en «¿Qué propuso?» `ppag`; de a 25 en Votaciones y Proyectos `pag`—; un filtro nuevo vuelve a la 1),
 `buscador.js` el buscador de legisladores de Asistencia y Votómetro y el resaltado del elegido)
 y `paginas/<pagina>.js` (uno por página). Colores: cada clase `.p-*` (partido) y `.v-*` (voto) define `--c`, y
 los componentes solo leen `--c`; los valores por tema están en los tokens de `congreso.css`. Los partidos usan

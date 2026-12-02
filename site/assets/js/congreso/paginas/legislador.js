@@ -174,7 +174,7 @@ function filtrarHistorial() {
     el("div", { class: "fila-votacion__votos fila-votacion__su-voto" }, el("span", { class: "sr" }, "Su voto: "), chipVoto(f.ch)),
     el("a", { class: "fila-votacion__fuente", href: f.v.url, target: "_blank", rel: "noopener" }, "SILpy ", el("span", { "aria-hidden": "true" }, "↗"),
       el("span", { class: "sr" }, " (la votación en SILpy, se abre en otra pestaña)"))),
-  { paso: 25, pagina: e.pag, alCambiarPagina: (n) => { escribirEstado({ ...leerEstado(DEFECTOS), pag: n > 1 ? String(n) : "" }, DEFECTOS); filtrarHistorial(); },
+  { paso: 10, pagina: e.pag, alCambiarPagina: (n) => { escribirEstado({ ...leerEstado(DEFECTOS), pag: n > 1 ? String(n) : "" }, DEFECTOS); filtrarHistorial(); },
     vacio: "Ninguna votación nominal coincide con esos filtros. La búsqueda cubre solo votaciones nominales: lo que se vota a mano alzada no queda registrado con el voto de cada legislador." });
 }
 
