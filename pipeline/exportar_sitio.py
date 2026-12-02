@@ -11,8 +11,11 @@ Salida (por defecto site/datos/congreso/):
   {senado,diputados}/presencia.json     quienes menos votos registran en los últimos 12 meses (ver exportar_presencia)
   {senado,diputados}/comisiones.json    integrantes de cada comisión por período, desde la ficha de SILpy
                                         (solo si hay silver/{camara}/comisiones.csv; ver pipeline/comisiones.py)
+  {senado,diputados}/proyectos.json     proyectos de ley, declaración y resolución presentados en la cámara, con
+                                        firmantes, alcance, estado y votación nominal (página Proyectos; ver proyectos.py)
   {senado,diputados}/legisladores/{id}/ analisis.json, votos.csv y resumen.json de cada legislador (ver
-                                        detalle_legislador.py); resumidos en el manifiesto como «por_legislador»
+                                        detalle_legislador.py), y proyectos.json y proyectos.csv si firmó algún
+                                        proyecto (ver proyectos.py); resumidos en el manifiesto como «por_legislador»
   fotos/{id}.jpg                        fotos de legisladores copiadas de silver/fotos/ (si hay)
   manifiesto.json                       por archivo: fecha de generación, filas, bytes, sha256 (y resumen de fotos)
 
@@ -37,6 +40,7 @@ from pathlib import Path
 
 import config
 import detalle_legislador
+import proyectos
 import votometro
 from comun import CODIGO_VOTO, titulo_corto
 
@@ -202,8 +206,9 @@ def exportar_camara(cam, fotos=None):
     return salida, cobertura, detalle
 
 
-def escribir_detalle(destino, carpeta, detalle):
-    """Escribe {carpeta}/legisladores/{id}/ (analisis.json, votos.csv, resumen.json); borra lo que ya no corresponde.
+def escribir_detalle(destino, carpeta, detalle, proy=None):
+    """Escribe {carpeta}/legisladores/{id}/ (analisis.json, votos.csv, resumen.json y, si firmó proyectos,
+    proyectos.json y proyectos.csv, también si no firmó ninguno); borra lo que ya no corresponde.
     Devuelve (archivos, bytes, líneas «ruta:sha256») para el resumen del manifiesto."""
     raiz = destino / carpeta / "legisladores"
     raiz.mkdir(parents=True, exist_ok=True)
@@ -215,8 +220,15 @@ def escribir_detalle(destino, carpeta, detalle):
     for lid, x in sorted(detalle.items(), key=lambda kv: int(kv[0])):
         d = raiz / str(int(lid))
         d.mkdir(exist_ok=True)
-        for nombre, contenido in (("analisis.json", serializar(x["analisis"])), ("resumen.json", serializar(x["resumen"])),
-                                  ("votos.csv", x["votos_csv"].encode("utf-8"))):
+        contenidos = [("analisis.json", serializar(x["analisis"])), ("resumen.json", serializar(x["resumen"])),
+                      ("votos.csv", x["votos_csv"].encode("utf-8"))]
+        p = (proy or {}).get(str(int(lid)))
+        if p:
+            contenidos += [("proyectos.json", serializar(p["datos"])), ("proyectos.csv", p["csv"].encode("utf-8"))]
+        for viejo in ("proyectos.json", "proyectos.csv"):
+            if viejo not in dict(contenidos) and (d / viejo).exists():
+                (d / viejo).unlink()
+        for nombre, contenido in contenidos:
             f = d / nombre
             if not f.exists() or f.read_bytes() != contenido:
                 f.write_bytes(contenido)
@@ -494,6 +506,16 @@ def exportar_comisiones(silver, L, con_votos):
     return salida
 
 
+def exportar_proyectos():
+    """(por legislador, por cámara) de proyectos.calcular, o ({}, {}) si todavía no hay silver/expedientes/."""
+    if not (config.SILVER / "expedientes" / "expediente.csv").exists():
+        return {}, {}
+    ps, pedidos = proyectos.cargar()
+    L = {config.camara_dir(c): {r["id_legislador"]: r for r in leer(config.silver_dir(c) / "legisladores.csv")}
+         for c in config.CAMARAS}
+    return proyectos.calcular(ps, pedidos, L)
+
+
 def serializar(obj):
     return (json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
 
@@ -538,10 +560,13 @@ def main():
 
     fotos = fotos_disponibles()
     archivos, camaras = [], {}
+    proy_leg, proy_cam = exportar_proyectos()
     det_n, det_bytes, det_lineas = 0, 0, []
     for cam in config.CAMARAS:
         datos, cobertura, detalle = exportar_camara(cam, fotos)
         carpeta = config.camara_dir(cam)
+        if carpeta in proy_cam:
+            datos["proyectos.json"] = (proy_cam[carpeta], len(proy_cam[carpeta]["proyectos"]))
         camaras[carpeta] = {"nombre": NOMBRE_CAMARA[cam], **cobertura}
         (destino / carpeta).mkdir(exist_ok=True)
         for nombre, (obj, filas) in datos.items():
@@ -554,7 +579,7 @@ def main():
             archivos.append({"archivo": rel, "generado": generado, "filas": filas,
                              "bytes": len(contenido), "sha256": sha})
             print(f"{rel:28} {filas:5} filas {len(contenido):9,} bytes{'  (sin cambios)' if generado != ahora else ''}")
-        n, b, lineas = escribir_detalle(destino, carpeta, detalle)
+        n, b, lineas = escribir_detalle(destino, carpeta, detalle, proy_leg)
         det_n += n; det_bytes += b; det_lineas += lineas
         print(f"{carpeta}/legisladores/        {len(detalle):5} legisladores, {n} archivos {b:9,} bytes")
 
@@ -574,7 +599,7 @@ def main():
         manifiesto["fotos"] = resumen_fotos
     manifiesto["por_legislador"] = {
         "carpeta": "{camara}/legisladores/{id}/", "archivos": det_n, "bytes": det_bytes,
-        "contenido": ["analisis.json", "votos.csv", "resumen.json"],
+        "contenido": ["analisis.json", "votos.csv", "resumen.json", "proyectos.json", "proyectos.csv"],
         # sha256 de las líneas «ruta:sha256» ordenadas: cambia si cambia cualquier archivo por legislador
         "sha256": hashlib.sha256("\n".join(sorted(det_lineas)).encode()).hexdigest(),
     }

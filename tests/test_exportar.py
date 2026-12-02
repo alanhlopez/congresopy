@@ -31,6 +31,8 @@ def test_manifiesto_coincide_con_los_archivos(exportado):
                  for n in ("legisladores.json", "votaciones.json", "votos.json", "presencia.json", "asistencia.json", "votometro.json")}
     # comisiones.json es opcional: sale solo si silver/{camara}/comisiones.csv existe
     esperados |= {f"{c}/comisiones.json" for c in ("senado", "diputados") if (config.silver_dir(c) / "comisiones.csv").exists()}
+    # proyectos.json, si hay silver/expedientes/ (ver pipeline/proyectos.py)
+    esperados |= {f"{c}/proyectos.json" for c in ("senado", "diputados") if (config.SILVER / "expedientes" / "expediente.csv").exists()}
     assert {a["archivo"] for a in m["archivos"]} == esperados
     for a in m["archivos"]:
         contenido = (exportado / a["archivo"]).read_bytes()
@@ -41,7 +43,8 @@ def test_manifiesto_coincide_con_los_archivos(exportado):
                  else len(obj["comisiones"]) if a["archivo"].endswith("comisiones.json")
                  else len(obj["menor_presencia"]) if a["archivo"].endswith("presencia.json")
                  else len(obj["legisladores"]) if a["archivo"].endswith("asistencia.json")
-                 else len(obj["periodos"]) if a["archivo"].endswith("votometro.json") else len(obj))
+                 else len(obj["periodos"]) if a["archivo"].endswith("votometro.json")
+                 else len(obj["proyectos"]) if a["archivo"].endswith("proyectos.json") else len(obj))
         assert filas == a["filas"]
         assert a["generado"].endswith("Z")
 
