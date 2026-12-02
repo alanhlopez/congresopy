@@ -291,6 +291,27 @@ function seccionFirma(ctx) {
         })))));
 }
 
+// ---------- Datos abiertos ----------
+function seccionDatos(d, l, P) {
+  const base = `datos/congreso/${d.clave}/legisladores/${l.id}/`;
+  const archivo = (nombre, desc) => el("li", {}, el("a", { class: "boton", href: base + nombre, download: `${l.id}-${nombre}` }, nombre), " ", el("span", { class: "nota" }, desc));
+  return [
+    el("section", { class: "tarjeta", "aria-labelledby": "t-pdescargas" },
+      el("div", { class: "tarjeta__cabecera" }, el("div", {}, el("h2", { id: "t-pdescargas" }, "Descargas"),
+        el("p", { class: "tarjeta__descripcion" }, "Archivos generados por el pipeline del proyecto, iguales para todos: se pueden enlazar directamente."))),
+      el("div", { class: "tarjeta__cuerpo" }, el("ul", { class: "descargas" },
+        archivo("proyectos.csv", "Una fila por proyecto que firmó (todo el mandato), con su alcance, estado y votación nominal."),
+        archivo("proyectos.json", "Lo que muestra esta pestaña: resumen, embudo, series y firmas por período, y la lista.")))),
+    el("section", { class: "tarjeta", "aria-labelledby": "t-pdicc" },
+      el("div", { class: "tarjeta__cabecera" }, el("h2", { id: "t-pdicc" }, "Columnas de proyectos.csv")),
+      el("div", { class: "tarjeta__cuerpo" }, el("dl", { class: "definiciones" },
+        Object.entries(P.diccionario?.["proyectos.csv"] || {}).map(([k, v]) => [el("dt", {}, el("code", {}, k)), el("dd", {}, v)])))),
+    el("section", { class: "tarjeta", "aria-labelledby": "t-plic" },
+      el("div", { class: "tarjeta__cabecera" }, el("h2", { id: "t-plic" }, "Licencia")),
+      el("div", { class: "tarjeta__cuerpo" }, el("p", {}, P.licencia))),
+  ];
+}
+
 // ---------- Panel ----------
 function metodologia() {
   return el("details", { class: "tarjeta__metodologia panel-metodologia" }, el("summary", {}, "Fuente, método y límites"),
@@ -347,6 +368,7 @@ export function crearPanelProyectos({ d, l, P, cambiar, guardar, SUBS, subpestan
       const ancho = Math.max(280, Math.floor(c.analisis.getBoundingClientRect().width || 600) - 48);
       c.analisis.replaceChildren(seccionTiempo({ ...ctxBase, ancho }), seccionEmbudoCamara(ctxBase), seccionFirma(ctxBase));
     }
+    if (sub === "datos" && !c.datos.childElementCount) c.datos.replaceChildren(...seccionDatos(d, l, P));
   }
   return { nodo, dibujar };
 }
