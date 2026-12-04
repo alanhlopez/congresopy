@@ -1,6 +1,6 @@
 {
   "proyecto": "Hesakã · Congreso del Paraguay",
-  "generado": "2026-12-02T16:24:03Z",
+  "generado": "2026-12-04T19:54:38Z",
   "fuente": {
     "nombre": "SILpy – Sistema de Información Legislativa, Congreso Nacional del Paraguay",
     "url": "https://silpy.congreso.gov.py/",
@@ -20,8 +20,8 @@
       "nombre": "Cámara de Diputados",
       "desde": "2023-07-05",
       "hasta": "2026-10-27",
-      "votaciones": 879,
-      "votos": 70317,
+      "votaciones": 884,
+      "votos": 70717,
       "legisladores": 86
     }
   },
@@ -91,45 +91,45 @@
     },
     {
       "archivo": "diputados/legisladores.json",
-      "generado": "2026-12-01T14:08:38Z",
+      "generado": "2026-12-04T19:54:38Z",
       "filas": 86,
       "bytes": 43972,
-      "sha256": "0d11119a89490840d67d3800d1ffe15eb02d790e11fe261585dd0de16b78af05"
+      "sha256": "5457a6dbb1e5ccfc8cf85257759732f0169d731af0aef68702d64cb443c5c201"
     },
     {
       "archivo": "diputados/votaciones.json",
-      "generado": "2026-12-02T16:24:03Z",
-      "filas": 879,
-      "bytes": 1112177,
-      "sha256": "1efe54ebde3a83afa26492154789e7c0d70a2820cc2278642dc3bc77c23e251f"
+      "generado": "2026-12-04T19:54:38Z",
+      "filas": 884,
+      "bytes": 1116853,
+      "sha256": "73a9b8f514872b9c439b0195d8c34f1564e710c21ab40f4e780c27e4761a70b2"
     },
     {
       "archivo": "diputados/votos.json",
-      "generado": "2026-12-01T14:08:38Z",
+      "generado": "2026-12-04T19:54:38Z",
       "filas": 86,
-      "bytes": 82961,
-      "sha256": "f3f5ac03053d88803a9ac6ca88ca153bd6be96a689ff539ef2331ff1056848f0"
+      "bytes": 83426,
+      "sha256": "5b97ea3a5632dd78da792715b7f7cb866e727352b4f0e777d3dee5787ad84e72"
     },
     {
       "archivo": "diputados/presencia.json",
-      "generado": "2026-12-01T14:08:38Z",
+      "generado": "2026-12-04T19:54:38Z",
       "filas": 3,
-      "bytes": 390,
-      "sha256": "1e1da3c1bcc52ab4ff05289655034fadb75538b4e3c61f0b527b933c219c1240"
+      "bytes": 388,
+      "sha256": "a7dd0c97b4342a822346d0913e7d0ee35b954907d83683516900f455a4240961"
     },
     {
       "archivo": "diputados/asistencia.json",
-      "generado": "2026-12-01T14:08:38Z",
+      "generado": "2026-12-04T19:54:38Z",
       "filas": 84,
-      "bytes": 51264,
-      "sha256": "d821439494e12abd1a9f43ba5d0e9d34bb747b396a963ed92fc1806d018a48f7"
+      "bytes": 51299,
+      "sha256": "e64a288f27f9ec795eeb3fa201584b364edb969247420b01c00881eec208a0ce"
     },
     {
       "archivo": "diputados/votometro.json",
-      "generado": "2026-12-01T14:08:38Z",
+      "generado": "2026-12-04T19:54:38Z",
       "filas": 4,
-      "bytes": 204142,
-      "sha256": "ab281e0e648bf4913c2a8e3142fda5233a019186c080acc214f5da84d76b3cf6"
+      "bytes": 204290,
+      "sha256": "0a0d7fd7e412a56de5d2fb071f74c5174e6d65e237c660476c025298ec3bfbf0"
     },
     {
       "archivo": "diputados/comisiones.json",
@@ -156,7 +156,7 @@
   "por_legislador": {
     "carpeta": "{camara}/legisladores/{id}/",
     "archivos": 705,
-    "bytes": 24666715,
+    "bytes": 24716390,
     "contenido": [
       "analisis.json",
       "votos.csv",
@@ -164,6 +164,6 @@
       "proyectos.json",
       "proyectos.csv"
     ],
-    "sha256": "110a8edc92069fe8af3e14fcabe117e046bf27a5f88a73834af34d2d42dfe16c"
+    "sha256": "d7cf360aa4aff2e5ed448b1570ef63d0804a5a65b8dc2c58a41030bba1a71f7d"
   }
 }
