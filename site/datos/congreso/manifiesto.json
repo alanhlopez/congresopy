@@ -1,6 +1,6 @@
 {
   "proyecto": "Hesakã · Congreso del Paraguay",
-  "generado": "2026-12-04T19:54:38Z",
+  "generado": "2026-12-08T00:31:29Z",
   "fuente": {
     "nombre": "SILpy – Sistema de Información Legislativa, Congreso Nacional del Paraguay",
     "url": "https://silpy.congreso.gov.py/",
@@ -35,10 +35,10 @@
   "archivos": [
     {
       "archivo": "senado/legisladores.json",
-      "generado": "2026-12-01T00:05:33Z",
+      "generado": "2026-12-08T00:31:29Z",
       "filas": 55,
       "bytes": 28652,
-      "sha256": "f8385708a45521f39ba433adc13e40bc402a155e62975abbd297c86f44e80440"
+      "sha256": "77828386dd57a23182f88a367c2315cd28c6edb5694a0657c594500d861ed34a"
     },
     {
       "archivo": "senado/votaciones.json",
@@ -91,10 +91,10 @@
     },
     {
       "archivo": "diputados/legisladores.json",
-      "generado": "2026-12-04T19:54:38Z",
+      "generado": "2026-12-08T00:31:29Z",
       "filas": 86,
       "bytes": 43972,
-      "sha256": "5457a6dbb1e5ccfc8cf85257759732f0169d731af0aef68702d64cb443c5c201"
+      "sha256": "9c4fbd11ee56f8b9cb83dc9d2e10c77ab3ee7e26e88ea877d1cb1091a5d7e326"
     },
     {
       "archivo": "diputados/votaciones.json",
