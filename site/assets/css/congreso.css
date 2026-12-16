@@ -1323,6 +1323,7 @@ h3 { font-size: var(--t-md); line-height: 1.3; margin: 0 0 var(--e-2); }
 .fila-sala__fecha { grid-area: fecha; font-size: var(--t-sm); color: var(--texto-suave); white-space: nowrap; }
 .fila-sala__asunto { grid-area: asunto; min-width: 0; }
 .fila-sala__tipo { font-weight: 650; }
+.fila-sala__resultado { margin: var(--e-1) 0 0; }
 .fila-sala__tipo .sep { color: var(--texto-tenue); font-weight: 400; }
 .fila-sala__barra { grid-area: barra; min-width: 0; }
 .fila-sala__barra .cifras-votos { gap: 0 var(--e-3); }

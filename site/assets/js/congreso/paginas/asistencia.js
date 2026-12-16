@@ -4,7 +4,7 @@ import { CAMARAS, asistencia, camara, camaraValida } from "../lib/datos.js";
 import { el, mostrarError, vaciar, $ } from "../lib/dom.js";
 import { alCambiarHash, escribirEstado, leerEstado } from "../lib/estado.js";
 import { apellidoNombre, fecha, normalizar, numero, ordenPartido, partidoClase, partidoNombre } from "../lib/formato.js";
-import { avatar, chipPartido, chipVoto, enlaceLegislador, enlaceVotacion, revisarRecortes, tipoCorto, tituloSilpy } from "../lib/componentes.js";
+import { avatar, chipPartido, chipResultado, chipVoto, enlaceLegislador, enlaceVotacion, revisarRecortes, tipoCorto, tituloSilpy } from "../lib/componentes.js";
 import { alSoltarTooltip, conectar, fijar, soltar } from "../lib/tooltip.js";
 import { crearBuscador, resaltar } from "../lib/buscador.js";
 import { anchoDe, anchoTexto, ejePorcentaje, enjambre, escala, filasDeEtiquetas, pisoDecena } from "../lib/graficos.js";
@@ -376,6 +376,11 @@ function recuadroSala(a) {
       ? `En ${numero(sv.menos_de_la_mitad)} ${sv.menos_de_la_mitad === 1 ? "votación" : "votaciones"} votó menos de la mitad de la cámara.`
       : `En ${numero(sv.menos_de_la_mitad)} ${sv.menos_de_la_mitad === 1 ? "votación" : "votaciones"} más de la mitad de la cámara figuró como ausente.`);
   }
+  const sinQuorum = sv.votaciones.filter((x) => D.cam.votaciones[D.cam.posVotacion.get(x.id)]?.resultado === "SIN QUÓRUM").length;
+  if (sinQuorum) {
+    const cuantas = sinQuorum === 1 ? "Una quedó" : sinQuorum === 2 && sv.menos_de_la_mitad === 2 ? "Las dos quedaron" : `${numero(sinQuorum)} quedaron`;
+    partes.push(`${cuantas} sin quórum según SILpy: ${sinQuorum === 1 ? "no se aprobó y se volvió" : "no se aprobaron y se volvieron"} a votar.`);
+  }
   for (const t of sv.temas) partes.push(`${numero(t.n)} de las ${numero(sv.votaciones.length)} son ${t.tema}.`);
   return partes.length ? el("p", { class: "aviso-nota" }, partes.join(" ")) : null;
 }
@@ -390,7 +395,7 @@ function filaSala(x) {
     el("div", { class: "fila-sala__asunto" },
       el("span", { class: "fila-sala__tipo" }, v.es_ley ? "Proyecto de ley" : tipoCorto(v.tipo_proyecto),
         v.expediente && [el("span", { class: "sep", "aria-hidden": "true" }, " · "), v.expediente]),
-      titulo, verMas),
+      titulo, verMas, el("p", { class: "fila-sala__resultado" }, chipResultado(v.resultado))),
     el("div", { class: "fila-sala__barra" },
       el("div", { class: "barra-totales", role: "img", "aria-label": `Presentes ${presentes}, ausentes ${x.ausentes}, de ${x.total}` },
         el("span", { class: "seg seg--presentes", vars: { "--w": `${(100 * presentes) / x.total}%` } }),
