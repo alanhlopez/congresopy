@@ -345,7 +345,7 @@ rompe; cambiar la lógica sí. Los datos vivos (`salidas/`, `site/datos/`) se re
     `silver/{camara}/leyes_clave.csv` (lista editorial; borrador en `docs/leyes_clave_propuesta.md`) y agrega
     `leyes_clave` a cada `analisis.json`. No activarla sin la revisión del responsable del proyecto.
   - `{camara}/votometro.json`: página Votómetro (`pipeline/votometro.py`, con numpy). Por período (mandato y cada
-    período legislativo con votaciones divididas suficientes para el mapa; hoy sin 2026-27): ausentismo selectivo
+    período legislativo con votaciones divididas suficientes para el mapa: al menos 15 divididas y 10 legisladores; 2026-27 entró en el Senado en diciembre de 2026): ausentismo selectivo
     (ausencia —ausente o no vota— en votaciones sobre vetos frente al resto; vetos con la regla de `tema_pe()`;
     mínimo 8 vetos y 20 del resto en el cargo; solo presencia, sin dirección del voto), `posicion` con dos medidas
     en un eje —`anr`: % de votaciones divididas en las que votó como la mayoría de los legisladores del ANR

@@ -40,7 +40,12 @@ def test_periodos(exportado, cam):
     vm, vots, _, _ = datos(exportado, cam)
     claves = [p["clave"] for p in vm["periodos"]]
     assert claves[0] == "mandato" and set(claves[1:]) <= {str(k) for k in config.PERIODOS}
-    assert str(config.PERIODO_ABIERTO) not in claves   # 2026-27: pocas votaciones divididas, no se ofrece
+    # Un período legislativo se ofrece solo si alcanza para el mapa (2026-27 entró en el Senado en diciembre de 2026)
+    cr = vm["criterios"]
+    for k in claves[1:]:
+        mapa = vm["por_periodo"][k]["mapa"]
+        assert mapa["divididas"] >= cr["mapa_min_divididas"]
+        assert len(mapa["puntos"]) >= cr["mapa_min_legisladores"]
     assert vm["periodos"][0]["votaciones"] == len(vots)
 
 
