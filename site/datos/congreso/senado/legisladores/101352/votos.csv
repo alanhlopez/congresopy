@@ -303,3 +303,18 @@ fecha,id_votacion,expediente,su_voto,resultado,url
 2026-11-04,109415,S-2603863,SI,APRUEBA TERNA,https://silpy.congreso.gov.py/web/votacion/109415
 2026-11-04,109425,S-2603863,SI,APRUEBA TERNA,https://silpy.congreso.gov.py/web/votacion/109425
 2026-11-06,109435,D-2696185,SI,DECLARA CULPABLE EN MAYORÍA 2/3 Y SEPARA DEL CARGO,https://silpy.congreso.gov.py/web/votacion/109435
+2026-11-18,109565,S-2604321,AUSENTE,APRUEBA RESOLUCION UNICAMERAL,https://silpy.congreso.gov.py/web/votacion/109565
+2026-12-01,109569,S-2604296,AUSENTE,APROBADO,https://silpy.congreso.gov.py/web/votacion/109569
+2026-12-01,109571,S-2604297,AUSENTE,APROBADO,https://silpy.congreso.gov.py/web/votacion/109571
+2026-12-01,109575,S-2604361,SI,APROBADO CON MODIFICACIONES,https://silpy.congreso.gov.py/web/votacion/109575
+2026-12-02,109574,S-2604136,SI,APROBADO CON MODIFICACIONES,https://silpy.congreso.gov.py/web/votacion/109574
+2026-12-02,109585,D-2375405,SI,SE RATIFICA,https://silpy.congreso.gov.py/web/votacion/109585
+2026-12-02,109586,D-2587605,NO,RECHAZADO,https://silpy.congreso.gov.py/web/votacion/109586
+2026-12-02,109587,S-2604045,AUSENTE,APROBADO CON MODIFICACIONES,https://silpy.congreso.gov.py/web/votacion/109587
+2026-12-02,109588,S-2604398,AUSENTE,APRUEBA DECLARACIÓN UNICAMERAL,https://silpy.congreso.gov.py/web/votacion/109588
+2026-12-09,109566,S-2604358,SI,APROBADO,https://silpy.congreso.gov.py/web/votacion/109566
+2026-12-09,109567,S-2604362,SI,APROBADO,https://silpy.congreso.gov.py/web/votacion/109567
+2026-12-09,109568,S-2604270,SI,APROBADO,https://silpy.congreso.gov.py/web/votacion/109568
+2026-12-09,109570,S-2604332,SI,APROBADO,https://silpy.congreso.gov.py/web/votacion/109570
+2026-12-09,109572,S-2604331,SI,APROBADO,https://silpy.congreso.gov.py/web/votacion/109572
+2026-12-09,109573,S-2604333,SI,APROBADO,https://silpy.congreso.gov.py/web/votacion/109573
