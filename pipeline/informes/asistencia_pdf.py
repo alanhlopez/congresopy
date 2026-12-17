@@ -395,7 +395,7 @@ def slide_resumen(inf, cam, per, r, pie):
         f'<div class="tile"><p class="tile__et">{esc(a)}</p><p class="tile__v">{esc(b)}</p><p class="tile__n">{esc(n)}</p></div>'
         for a, b, n in tiles) + "</div>"
     if cam == "diputados":
-        cuerpo += '<p class="nota">En Diputados, SILpy registra como «ausente» también a quien estaba en la sala y no votó.</p>'
+        cuerpo += '<p class="nota">En Diputados, «ausente» reúne dos casos que SILpy no distingue: quien no estaba en la sala y quien estaba y no votó.</p>'
     inf.agregar(cuerpo, f"{en_periodo(per)}, la presencia mediana en {c['en']} fue {pct(r['mediana'], 0)}", eyebrow(cam, per, r), pie=pie)
 
 
@@ -472,7 +472,7 @@ def slide_sala(inf, cam, per, r, pie):
                      f'<td class="num">{esc(cant(v["total"] - v["ausentes"], v["total"]))}</td>'
                      f'<td class="num">{esc(cant(v["ausentes"], v["total"]))}</td><td>{chip_resultado(v["resultado"])}</td></tr>')
     v0 = r["sala"][0]
-    nota = ("En Diputados, «ausente» incluye a quien estaba en la sala y no votó. " if cam == "diputados" else "")
+    nota = ("En Diputados, «ausente» reúne a quien no estaba en la sala y a quien estaba y no votó: SILpy no los distingue. " if cam == "diputados" else "")
     cuerpo = ('<table class="t"><thead><tr><th class="num">Fecha</th><th>Expediente y título</th><th class="num">Presentes</th>'
               '<th class="num">Ausentes</th><th>Resultado</th></tr></thead><tbody>' + "".join(filas) + "</tbody></table>"
               f'<p class="nota">{nota}Resultado según SILpy; «Sin quórum» cuando SILpy lo registra así para esa votación.</p>')
@@ -533,8 +533,9 @@ def armar():
     inf.agregar(f"""<ul class="texto-lista">
 <li><strong>Presente</strong>: no figurar como «ausente» en una votación nominal en la que la persona estaba en el cargo. Votar Sí, No o
 abstenerse cuenta como presente; en el Senado, «no vota» también.</li>
-<li><strong>Diferencia entre cámaras</strong>: en Diputados, SILpy registra como «ausente» a quien estaba en la sala y no votó. No conviene
-comparar los porcentajes de una cámara con los de la otra.</li>
+<li><strong>Diferencia entre cámaras</strong>: el Senado separa «ausente» (no estaba en la sala) de «no vota» (estaba y no votó).
+Diputados registra a los dos como «ausente»: ahí, «ausente» puede ser cualquiera de los dos casos y SILpy no permite saber cuál.
+Por eso no conviene comparar los porcentajes de una cámara con los de la otra.</li>
 <li><strong>No es asistencia a sesiones</strong>: solo cuentan las votaciones nominales, con el voto de cada legislador. Las votaciones a
 mano alzada no quedan registradas por persona.</li>
 <li><strong>Quién entra</strong>: quien preside figura con su voto y se incluye. Los rankings, la mediana y los partidos toman a quienes
@@ -558,7 +559,7 @@ verifica que la suma de los votos individuales coincida con los totales publicad
 <li><strong>Método</strong>: presencia = votaciones en las que la persona no figura como «ausente», sobre las votaciones en las que
 estaba en el cargo. Mismos cálculos que la página Asistencia del sitio; para el mandato, los números de este informe se verificaron
 contra los publicados.</li>
-<li><strong>Límites</strong>: en Diputados, «no vota» se registra como «ausente». Partido y bancada son los de la nómina actual.</li>
+<li><strong>Límites</strong>: en Diputados, «ausente» incluye a quien estaba en la sala y no votó, sin forma de separarlos. Partido y bancada son los de la nómina actual.</li>
 <li><strong>Licencia</strong>: datos derivados CC BY-SA 4.0. Código: AGPL-3.0.</li>
 <li><strong>Más datos</strong>: {URL_SITIO}/asistencia.html y el perfil de cada legislador.</li>
 </ul>""", "Fuente, método y licencia", "Cierre")
