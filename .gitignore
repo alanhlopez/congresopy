@@ -15,3 +15,6 @@ docs/referencia-datacp/
 
 # Capturas de revisión visual (se regeneran con Playwright)
 docs/capturas/
+
+# Informes en PDF (pipeline/informes/): se regeneran, no se versionan
+salidas/informes/

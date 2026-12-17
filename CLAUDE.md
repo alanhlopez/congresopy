@@ -188,6 +188,17 @@ $P pipeline/circunscripciones.py && $P pipeline/exportar_sitio.py
 `legisladores.py` exige `--out` y no sobrescribe archivos (su parser, `parsear_nomina`, lo usa bancadas.py). Nunca lo apuntes a `silver/{camara}/legisladores.csv`:
 los dos tienen `nombre_corto` cargado a mano y el de Diputados se armó entero a mano.
 
+Informe de presencia en PDF (`pipeline/informes/asistencia_pdf.py`, no es parte del sitio): diapositivas 16:9 por cámara
+y período (`PERIODOS` al principio del script: todo el mandato y el año 2026). Usa `exportar_sitio.exportar_asistencia`
+sobre los datos publicados (recortados al período), así que los números son los de Asistencia; antes de imprimir
+verifica que el mandato dé exactamente `asistencia.json`, `legisladores.json` y los perfiles, y que nada se salga de su
+diapositiva (si no, corta con un error). Salida en `salidas/informes/` (fuera de git). Necesita Playwright y Chrome.
+
+```bash
+$P pipeline/informes/asistencia_pdf.py          # -> salidas/informes/asistencia_AAAA-MM-DD.pdf (y el .html)
+$P pipeline/informes/asistencia_pdf.py --png    # además, una PNG por página en salidas/informes/png/ (pdftoppm)
+```
+
 Sitio en local: `python3 -m http.server -d site 8000`
 
 Verificación visual (`tools/capturas.py`, con `requirements-dev.txt` y Chrome instalado): recorre las páginas a
