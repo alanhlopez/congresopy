@@ -28,7 +28,7 @@
   "notas": [
     "Solo votaciones nominales y electrónicas publicadas en SILpy con el voto de cada legislador.",
     "Cada votación se validó contra el sumario de SILpy: la suma de los votos individuales coincide con los totales publicados.",
-    "En Diputados, «no vota» se registra como «ausente». No comparar el ausentismo entre cámaras.",
+    "En Diputados, «ausente» incluye a quien no estaba en la sala y a quien estaba y no votó: SILpy no los distingue. No comparar el ausentismo entre cámaras.",
     "La ausencia se mide en votaciones nominales, no en la asistencia a las sesiones.",
     "Partido y bancada son los que figuran hoy en SILpy, no los de la fecha de cada votación."
   ],

@@ -127,7 +127,7 @@
         <summary>Metodología</summary>
         <ul>
           <li>Presencia: porcentaje de las votaciones nominales en las que el legislador estaba en el cargo y no figura como «ausente». Las votaciones en las que no estaba en el cargo no cuentan.</li>
-          <li>En el Senado «presente, no vota» cuenta como presente. En Diputados SILpy lo registra como «ausente», así que no conviene comparar los porcentajes entre cámaras.</li>
+          <li>En el Senado «presente, no vota» cuenta como presente. En Diputados SILpy registra como «ausente» tanto a quien no estaba en la sala como a quien estaba y no votó, sin distinguirlos, así que no conviene comparar los porcentajes entre cámaras.</li>
           <li>SILpy no distingue licencias, permisos ni misiones oficiales: cuentan igual que cualquier ausencia. Quien preside figura con su voto, como el resto.</li>
           <li>Entran en los gráficos quienes estuvieron en el cargo en al menos <span data-minimo>50</span> votaciones; el resto aparece aparte, sin porcentaje.</li>
           <li>«Ausentes en una votación típica»: mediana, entre todas las votaciones, del porcentaje de la cámara que figuró como ausente.</li>
@@ -235,8 +235,8 @@
       <details class="tarjeta__metodologia">
         <summary>Metodología</summary>
         <ul>
-          <li>Proporción de ausentes: legisladores registrados como «ausente» sobre el total de la cámara en esa votación. En Diputados incluye a quienes estaban presentes y no votaron.</li>
-          <li>Que vote menos de la mitad no implica por sí solo que la votación sea inválida: el quórum se verifica en la sesión y, en Diputados, quien está presente sin votar figura como ausente. Cada fila muestra el resultado de la votación; cuando SILpy registra que quedó sin quórum, figura como «Sin quórum», aunque el proyecto se haya aprobado en una votación posterior.</li>
+          <li>Proporción de ausentes: legisladores registrados como «ausente» sobre el total de la cámara en esa votación. En Diputados incluye, sin poder distinguirlos, a quienes no estaban en la sala y a quienes estaban y no votaron.</li>
+          <li>Que vote menos de la mitad no implica por sí solo que la votación sea inválida: el quórum se verifica en la sesión y, en Diputados, quien está presente sin votar figura como ausente, igual que quien no está. Cada fila muestra el resultado de la votación; cuando SILpy registra que quedó sin quórum, figura como «Sin quórum», aunque el proyecto se haya aprobado en una votación posterior.</li>
           <li>Las agrupaciones por tema (expropiaciones, desafectaciones, pensiones graciables) se mencionan solo si aparecen en al menos 3 de las 10.</li>
         </ul>
       </details>
@@ -252,7 +252,7 @@
         <dt>Límites</dt>
         <dd>
           <ul>
-            <li>Es presencia en votaciones nominales, no asistencia a sesiones: quien está en el recinto pero no vota puede figurar como ausente (siempre en Diputados).</li>
+            <li>Es presencia en votaciones nominales, no asistencia a sesiones: quien está en el recinto pero no vota puede figurar como ausente (en Diputados, siempre: SILpy no lo distingue de quien no estaba).</li>
             <li>Licencias, permisos y misiones oficiales no se distinguen.</li>
             <li>El partido es el que figura hoy en SILpy, no el que tenía cada legislador en cada votación.</li>
           </ul>

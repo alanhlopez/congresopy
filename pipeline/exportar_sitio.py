@@ -54,7 +54,7 @@ TOTALES = ["total_si", "total_no", "total_abstencion", "total_ausente", "total_n
 NOTAS = [
     "Solo votaciones nominales y electrónicas publicadas en SILpy con el voto de cada legislador.",
     "Cada votación se validó contra el sumario de SILpy: la suma de los votos individuales coincide con los totales publicados.",
-    "En Diputados, «no vota» se registra como «ausente». No comparar el ausentismo entre cámaras.",
+    "En Diputados, «ausente» incluye a quien no estaba en la sala y a quien estaba y no votó: SILpy no los distingue. No comparar el ausentismo entre cámaras.",
     "La ausencia se mide en votaciones nominales, no en la asistencia a las sesiones.",
     "Partido y bancada son los que figuran hoy en SILpy, no los de la fecha de cada votación.",
 ]
@@ -260,7 +260,7 @@ def exportar_presencia(votaciones, cadenas, L):
 
     - Ventana: del día siguiente a (última votación - 1 año) hasta la última votación, inclusive.
     - Votaciones posibles de un legislador: las de la ventana en las que figura en el registro (estaba en el cargo).
-    - Ausencias: las que figura como AUSENTE (código X). En Diputados «no vota» se registra como AUSENTE; en el
+    - Ausencias: las que figura como AUSENTE (código X). En Diputados AUSENTE incluye a quien estaba y no votó (SILpy no lo distingue); en el
       Senado «presente, no vota» cuenta como presente. Quien preside figura con su voto, como el resto (verificado
       con la Mesa Directiva de SILpy, 15/11/2026), así que no se excluye a nadie por presidir.
     - Elegibles: en ejercicio según la nómina y con votaciones posibles >= MINIMO_POSIBLES de la ventana.

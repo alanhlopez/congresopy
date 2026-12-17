@@ -133,7 +133,7 @@ Sitio (convenciones Kalaguichi):
 - Rutas siempre relativas: el sitio tiene que funcionar servido en / y también en /instituciones/congreso/.
 - El menú se copia en cada HTML (no se inyecta).
 - Los datos que consume el sitio viven en site/datos/congreso/ como JSON con un manifiesto.json (archivo, fecha de generación, filas, sha256).
-- Cada página muestra fuente, método y límites (por ejemplo que en Diputados "NO VOTA" se registra como AUSENTE).
+- Cada página muestra fuente, método y límites (por ejemplo que en Diputados «ausente» incluye a quien estaba y no votó, sin forma de distinguirlo).
 - Responsive desde 360 px, sin scroll horizontal.
 - docs/referencia-datacp/ es referencia de estructura y contenido, no de identidad visual: no copiar su logo, sus tipografías ni sus ilustraciones.
 Datos SILpy:

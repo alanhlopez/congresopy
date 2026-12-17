@@ -385,7 +385,7 @@ rompe; cambiar la lógica sí. Los datos vivos (`salidas/`, `site/datos/`) se re
     de la cámara; solo en ejercicio y con al menos la mitad de las votaciones posibles; puestos 1 a 3 con
     empates; mediana). Lo calcula `exportar_presencia()`; quien preside figura con su voto (verificado con la
     Mesa Directiva de SILpy), así que no se excluye a nadie.
-- Cada página muestra fuente, método y límites (por ejemplo, que en Diputados "NO VOTA" se registra como AUSENTE).
+- Cada página muestra fuente, método y límites (por ejemplo, que en Diputados «ausente» incluye a quien estaba y no votó: SILpy no los distingue).
 - Responsive desde 360 px, sin scroll horizontal.
 - Crédito a datacp.ar: en el pie de todas las páginas, al final de Inicio y en `acerca.html` («Idea y estructura
   inspiradas en el Monitor de Actividad del Congreso de datacp.ar», con link). Sin su logo ni su nombre como marca.

@@ -114,7 +114,7 @@
           <dt><code>{camara}/votaciones.json</code></dt>
           <dd>Una fila por votación, de la más reciente a la más vieja: <code>id</code> de SILpy, <code>fecha</code>, <code>sesion</code>, <code>tipo_proyecto</code>, <code>expediente</code>, <code>titulo</code>, <code>acapite</code>, <code>mocion</code>, <code>resultado</code>, <code>totales</code> y <code>url</code> a la votación en SILpy.</dd>
           <dt><code>{camara}/votos.json</code></dt>
-          <dd><code>orden</code> es la lista de ids de votación (el mismo orden que votaciones.json). En <code>legisladores</code>, cada id tiene una cadena con un carácter por votación: S sí, N no, A abstención, X ausente, V presente sin votar, 1/2/3 moción, «-» fuera del cargo.</dd>
+          <dd><code>orden</code> es la lista de ids de votación (el mismo orden que votaciones.json). En <code>legisladores</code>, cada id tiene una cadena con un carácter por votación: S sí, N no, A abstención, X ausente, V presente sin votar (solo en el Senado: en Diputados, X incluye también a quien estaba y no votó), 1/2/3 moción, «-» fuera del cargo.</dd>
           <dt><code>{camara}/legisladores.json</code></dt>
           <dd>Nombre, cargo, estado, partido y bancada según la nómina de SILpy, <code>departamento</code> por el que fue electo (solo Diputados; <code>null</code> en el Senado, que tiene circunscripción nacional) según la ficha de SILpy, y el <code>conteo</code> de votos de cada tipo.</dd>
           <dt><code>{camara}/presencia.json</code></dt>
@@ -149,7 +149,7 @@
         <dd>
           <ul>
             <li>Solo votaciones nominales y electrónicas.</li>
-            <li>En Diputados, «no vota» se registra como «ausente»: no compares el ausentismo entre cámaras.</li>
+            <li>En Diputados, «ausente» incluye a quien no estaba en la sala y a quien estaba y no votó: SILpy no los distingue. No compares el ausentismo entre cámaras.</li>
             <li>Partido y bancada son los que figuran hoy en SILpy, no los que tenía cada legislador en la fecha de cada votación.</li>
           </ul>
         </dd>

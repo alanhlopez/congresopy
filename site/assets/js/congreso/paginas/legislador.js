@@ -41,7 +41,7 @@ function cabecera(d, l, P) {
         el("p", { class: "stat__nota" }, `${numero(l.votaciones - l.conteo.ausente)} de ${numero(l.votaciones)} votaciones, del ${fecha(l.primera)} al ${fecha(l.ultima)}`),
         // Las dos cámaras registran distinto: la presencia no se compara entre Senado y Diputados.
         el("p", { class: "stat__nota" }, d.clave === "diputados"
-          ? "En Diputados «no vota» figura como ausente."
+          ? "En Diputados, «ausente» incluye también a quien estaba en la sala y no votó."
           : "En el Senado, «presente, no vota» cuenta como presente."),
         el("p", { class: "perfil-cabecera__comparar" },
           el("a", { href: enlace("asistencia.html", { camara: d.clave, seleccionado: l.id }) }, "Ver cómo se compara ", el("span", { "aria-hidden": "true" }, "→"))))));
